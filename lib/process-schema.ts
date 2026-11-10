@@ -13,7 +13,7 @@ import {
 } from "ts-morph";
 import { openChunk } from "./chunks.ts";
 import { extractSchemaName, schemaRef } from "./refs.ts";
-import { temporalFormat } from "./temporal.ts";
+import { stringTypeForFormat } from "./temporal.ts";
 import {
 	type SchemaNode,
 	type SchemaObject,
@@ -208,15 +208,10 @@ function refType(
 	const existingSchema = typesAndInterfaces.get(schemaObject.$ref);
 	const docs = existingSchema ? refPropertyDocs(existingSchema) : [];
 
-	const property: Pick<
-		OptionalKind<PropertySignatureStructure>,
-		"type" | "docs"
-	> = {
+	return {
 		type: resolveTypeName(typesAndInterfaces, schemaObject.$ref),
 		...(docs.length > 0 && { docs }),
 	};
-
-	return property;
 }
 
 function schemaJsDocTags(schemaObject: SchemaObject) {
@@ -502,7 +497,7 @@ function objectType(
 		);
 
 		return {
-			type: recordType(value.type ?? "JsonValue"),
+			type: recordType(value.type),
 			isReadonly: !!schemaObject.readOnly,
 		};
 	}
@@ -524,7 +519,7 @@ function stringType(schemaObject: SchemaObject) {
 		return schemaObject["x-typescript-hint"];
 	}
 
-	return temporalFormat(schemaObject.format)?.type ?? "string";
+	return stringTypeForFormat(schemaObject.format);
 }
 
 function schemaObjectType(
@@ -637,6 +632,11 @@ function schemaObjectType(
 	return { type: "unknown" };
 }
 
+// a property signature with its type always set
+type SchemaProperty = OptionalKind<PropertySignatureStructure> & {
+	type: string | WriterFunction;
+};
+
 export function schemaToType(
 	typesAndInterfaces: Map<
 		string,
@@ -649,7 +649,7 @@ export function schemaToType(
 		booleanAsStringish?: boolean;
 		integerAsStringish?: boolean;
 	} = {},
-): OptionalKind<PropertySignatureStructure> {
+): SchemaProperty {
 	const name = `"${propertyName}"`;
 	const hasQuestionToken =
 		isObjectSchema(parentSchema) &&
@@ -664,7 +664,7 @@ export function schemaToType(
 	const schemaObject = schemaNode === true ? {} : schemaNode;
 
 	if (isReferenceObject(schemaObject)) {
-		const property: OptionalKind<PropertySignatureStructure> = {
+		const property: SchemaProperty = {
 			name,
 			hasQuestionToken,
 			...refType(typesAndInterfaces, schemaObject),
@@ -675,7 +675,7 @@ export function schemaToType(
 
 	const docs = schemaDocs(schemaObject);
 
-	const property: OptionalKind<PropertySignatureStructure> = {
+	const property: SchemaProperty = {
 		name,
 		hasQuestionToken,
 		...schemaObjectType(
@@ -797,7 +797,7 @@ function stringAliasType(schemaObject: SchemaObject) {
 	}
 
 	return maybeWithNullUnion(
-		temporalFormat(schemaObject.format)?.type ?? "string",
+		stringTypeForFormat(schemaObject.format),
 		schemaTypeIsNull(schemaObject),
 	);
 }
@@ -861,8 +861,7 @@ export function registerTypesFromSchema(
 		// inline one of the same shape agree. It also spells the value type
 		// in TypeScript, since JSON Schema names such as `integer` differ
 		register(
-			schemaToType(typesAndInterfaces, {}, schemaName, schemaObject).type ??
-				"Record<string, JsonValue>",
+			schemaToType(typesAndInterfaces, {}, schemaName, schemaObject).type,
 			schemaObject.description,
 		);
 	}

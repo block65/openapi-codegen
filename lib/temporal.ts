@@ -37,3 +37,14 @@ export function temporalFormat(format: string | undefined) {
 			return;
 	}
 }
+
+// A string schema without a temporal format types as `string`
+export function stringTypeForFormat(format: string | undefined) {
+	const temporal = temporalFormat(format);
+
+	if (!temporal) {
+		return "string";
+	}
+
+	return temporal.type;
+}
