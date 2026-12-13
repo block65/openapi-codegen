@@ -1038,7 +1038,7 @@ export const inputCreateFineTuningJobRequestSchema = v.looseObject({
 			 * overfitting.
 			 */
 			learning_rate_multiplier: v.optional(
-				v.union([v.picklist(["auto"]), v.pipe(v.number(), v.minValue(0))]),
+				v.union([v.picklist(["auto"]), v.pipe(v.number(), v.gtValue(0))]),
 			),
 			/**
 			 * The number of epochs to train the model for. An epoch refers to one full
@@ -1061,7 +1061,7 @@ export const inputCreateFineTuningJobRequestSchema = v.looseObject({
 	 * like `ft:gpt-4o-mini:openai:custom-model-name:7p4lURel`.
 	 */
 	suffix: v.optional(
-		v.nullable(v.pipe(v.string(), v.minLength(1), v.maxLength(64))),
+		v.nullable(v.pipe(v.string(), v.minCodePoints(1), v.maxCodePoints(64))),
 	),
 	/**
 	 * The ID of an uploaded file that contains validation data.
@@ -1186,7 +1186,7 @@ export const createFineTuningJobRequestSchema = v.looseObject({
 			 * overfitting.
 			 */
 			learning_rate_multiplier: v.exactOptional(
-				v.union([v.picklist(["auto"]), v.pipe(v.number(), v.minValue(0))]),
+				v.union([v.picklist(["auto"]), v.pipe(v.number(), v.gtValue(0))]),
 			),
 			/**
 			 * The number of epochs to train the model for. An epoch refers to one full
@@ -1209,7 +1209,9 @@ export const createFineTuningJobRequestSchema = v.looseObject({
 	 * like `ft:gpt-4o-mini:openai:custom-model-name:7p4lURel`.
 	 */
 	suffix: v.exactOptional(
-		v.nullable(v.pipe(v.string(), v.trim(), v.minLength(1), v.maxLength(64))),
+		v.nullable(
+			v.pipe(v.string(), v.trim(), v.minCodePoints(1), v.maxCodePoints(64)),
+		),
 	),
 	/**
 	 * The ID of an uploaded file that contains validation data.
@@ -1430,7 +1432,7 @@ export const inputCreateSpeechRequestSchema = v.strictObject({
 	/**
 	 * The text to generate audio for. The maximum length is 4096 characters.
 	 */
-	input: v.pipe(v.string(), v.maxLength(4096)),
+	input: v.pipe(v.string(), v.maxCodePoints(4096)),
 	/**
 	 * The voice to use when generating the audio. Supported voices are `alloy`,
 	 * `echo`, `fable`, `onyx`, `nova`, and `shimmer`. Previews of the voices are
@@ -1462,7 +1464,7 @@ export const createSpeechRequestSchema = v.strictObject({
 	/**
 	 * The text to generate audio for. The maximum length is 4096 characters.
 	 */
-	input: v.pipe(v.string(), v.trim(), v.maxLength(4096)),
+	input: v.pipe(v.string(), v.trim(), v.maxCodePoints(4096)),
 	/**
 	 * The voice to use when generating the audio. Supported voices are `alloy`,
 	 * `echo`, `fable`, `onyx`, `nova`, and `shimmer`. Previews of the voices are
@@ -8139,11 +8141,11 @@ export const inputAssistantObjectSchema = v.looseObject({
 	/**
 	 * The name of the assistant. The maximum length is 256 characters.
 	 */
-	name: v.nullable(v.pipe(v.string(), v.maxLength(256))),
+	name: v.nullable(v.pipe(v.string(), v.maxCodePoints(256))),
 	/**
 	 * The description of the assistant. The maximum length is 512 characters.
 	 */
-	description: v.nullable(v.pipe(v.string(), v.maxLength(512))),
+	description: v.nullable(v.pipe(v.string(), v.maxCodePoints(512))),
 	/**
 	 * ID of the model to use. You can use the [List
 	 * models](/docs/api-reference/models/list) API to see all of your available
@@ -8155,7 +8157,7 @@ export const inputAssistantObjectSchema = v.looseObject({
 	 * The system instructions that the assistant uses. The maximum length is
 	 * 256,000 characters.
 	 */
-	instructions: v.nullable(v.pipe(v.string(), v.maxLength(256_000))),
+	instructions: v.nullable(v.pipe(v.string(), v.maxCodePoints(256_000))),
 	/**
 	 * A list of tool enabled on the assistant. There can be a maximum of 128
 	 * tools per assistant. Tools can be of types `code_interpreter`,
@@ -8249,11 +8251,11 @@ export const assistantObjectSchema = v.looseObject({
 	/**
 	 * The name of the assistant. The maximum length is 256 characters.
 	 */
-	name: v.nullable(v.pipe(v.string(), v.trim(), v.maxLength(256))),
+	name: v.nullable(v.pipe(v.string(), v.trim(), v.maxCodePoints(256))),
 	/**
 	 * The description of the assistant. The maximum length is 512 characters.
 	 */
-	description: v.nullable(v.pipe(v.string(), v.trim(), v.maxLength(512))),
+	description: v.nullable(v.pipe(v.string(), v.trim(), v.maxCodePoints(512))),
 	/**
 	 * ID of the model to use. You can use the [List
 	 * models](/docs/api-reference/models/list) API to see all of your available
@@ -8265,7 +8267,9 @@ export const assistantObjectSchema = v.looseObject({
 	 * The system instructions that the assistant uses. The maximum length is
 	 * 256,000 characters.
 	 */
-	instructions: v.nullable(v.pipe(v.string(), v.trim(), v.maxLength(256_000))),
+	instructions: v.nullable(
+		v.pipe(v.string(), v.trim(), v.maxCodePoints(256_000)),
+	),
 	/**
 	 * A list of tool enabled on the assistant. There can be a maximum of 128
 	 * tools per assistant. Tools can be of types `code_interpreter`,
@@ -8370,17 +8374,17 @@ export const inputModifyAssistantRequestSchema = v.strictObject({
 	/**
 	 * The name of the assistant. The maximum length is 256 characters.
 	 */
-	name: v.optional(v.nullable(v.pipe(v.string(), v.maxLength(256)))),
+	name: v.optional(v.nullable(v.pipe(v.string(), v.maxCodePoints(256)))),
 	/**
 	 * The description of the assistant. The maximum length is 512 characters.
 	 */
-	description: v.optional(v.nullable(v.pipe(v.string(), v.maxLength(512)))),
+	description: v.optional(v.nullable(v.pipe(v.string(), v.maxCodePoints(512)))),
 	/**
 	 * The system instructions that the assistant uses. The maximum length is
 	 * 256,000 characters.
 	 */
 	instructions: v.optional(
-		v.nullable(v.pipe(v.string(), v.maxLength(256_000))),
+		v.nullable(v.pipe(v.string(), v.maxCodePoints(256_000))),
 	),
 	/**
 	 * A list of tool enabled on the assistant. There can be a maximum of 128
@@ -8473,20 +8477,20 @@ export const modifyAssistantRequestSchema = v.strictObject({
 	 * The name of the assistant. The maximum length is 256 characters.
 	 */
 	name: v.exactOptional(
-		v.nullable(v.pipe(v.string(), v.trim(), v.maxLength(256))),
+		v.nullable(v.pipe(v.string(), v.trim(), v.maxCodePoints(256))),
 	),
 	/**
 	 * The description of the assistant. The maximum length is 512 characters.
 	 */
 	description: v.exactOptional(
-		v.nullable(v.pipe(v.string(), v.trim(), v.maxLength(512))),
+		v.nullable(v.pipe(v.string(), v.trim(), v.maxCodePoints(512))),
 	),
 	/**
 	 * The system instructions that the assistant uses. The maximum length is
 	 * 256,000 characters.
 	 */
 	instructions: v.exactOptional(
-		v.nullable(v.pipe(v.string(), v.trim(), v.maxLength(256_000))),
+		v.nullable(v.pipe(v.string(), v.trim(), v.maxCodePoints(256_000))),
 	),
 	/**
 	 * A list of tool enabled on the assistant. There can be a maximum of 128
@@ -8608,17 +8612,17 @@ export const inputCreateAssistantRequestSchema = v.strictObject({
 	/**
 	 * The name of the assistant. The maximum length is 256 characters.
 	 */
-	name: v.optional(v.nullable(v.pipe(v.string(), v.maxLength(256)))),
+	name: v.optional(v.nullable(v.pipe(v.string(), v.maxCodePoints(256)))),
 	/**
 	 * The description of the assistant. The maximum length is 512 characters.
 	 */
-	description: v.optional(v.nullable(v.pipe(v.string(), v.maxLength(512)))),
+	description: v.optional(v.nullable(v.pipe(v.string(), v.maxCodePoints(512)))),
 	/**
 	 * The system instructions that the assistant uses. The maximum length is
 	 * 256,000 characters.
 	 */
 	instructions: v.optional(
-		v.nullable(v.pipe(v.string(), v.maxLength(256_000))),
+		v.nullable(v.pipe(v.string(), v.maxCodePoints(256_000))),
 	),
 	/**
 	 * A list of tool enabled on the assistant. There can be a maximum of 128
@@ -8733,20 +8737,20 @@ export const createAssistantRequestSchema = v.strictObject({
 	 * The name of the assistant. The maximum length is 256 characters.
 	 */
 	name: v.exactOptional(
-		v.nullable(v.pipe(v.string(), v.trim(), v.maxLength(256))),
+		v.nullable(v.pipe(v.string(), v.trim(), v.maxCodePoints(256))),
 	),
 	/**
 	 * The description of the assistant. The maximum length is 512 characters.
 	 */
 	description: v.exactOptional(
-		v.nullable(v.pipe(v.string(), v.trim(), v.maxLength(512))),
+		v.nullable(v.pipe(v.string(), v.trim(), v.maxCodePoints(512))),
 	),
 	/**
 	 * The system instructions that the assistant uses. The maximum length is
 	 * 256,000 characters.
 	 */
 	instructions: v.exactOptional(
-		v.nullable(v.pipe(v.string(), v.trim(), v.maxLength(256_000))),
+		v.nullable(v.pipe(v.string(), v.trim(), v.maxCodePoints(256_000))),
 	),
 	/**
 	 * A list of tool enabled on the assistant. There can be a maximum of 128

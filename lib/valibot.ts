@@ -58,15 +58,19 @@ function bigintLiteral(value: number) {
 		: `BigInt(${value})`;
 }
 
-// oxlint requires String.raw where a pattern escapes a backslash
-function regexSource(pattern: string) {
-	const rawUnsafe = /`|\$\{|\\$/u;
-
-	if (pattern.includes("\\") && !rawUnsafe.test(pattern)) {
-		return `String.raw\`${pattern}\``;
+// JSON Schema reads `pattern` as an ECMA-262 regex with Unicode semantics
+function patternCheck(pattern: string) {
+	try {
+		// `source` escapes the slashes and line breaks a regex literal cannot hold
+		return vcall("regex", `/${new RegExp(pattern, "u").source}/u`);
+	} catch (err) {
+		throw new Error(
+			`pattern ${JSON.stringify(pattern)} is not a valid Unicode regex`,
+			{
+				cause: err,
+			},
+		);
 	}
-
-	return JSON.stringify(pattern);
 }
 
 // an argument can be text or a writer, so a nested call writes in place
@@ -500,13 +504,11 @@ function stringValidator(
 
 			schema.minLength === undefined
 				? undefined
-				: vcall("minLength", numericLiteral(schema.minLength)),
+				: vcall("minCodePoints", numericLiteral(schema.minLength)),
 			schema.maxLength === undefined
 				? undefined
-				: vcall("maxLength", numericLiteral(schema.maxLength)),
-			schema.pattern
-				? vcall("regex", `new RegExp(${regexSource(schema.pattern)})`)
-				: undefined,
+				: vcall("maxCodePoints", numericLiteral(schema.maxLength)),
+			schema.pattern ? patternCheck(schema.pattern) : undefined,
 			// A hint set by the `x-typescript-hint` extension wins over the format
 			typescriptHintSchema ? undefined : temporalHintSchema(schema.format),
 			typescriptHintSchema,
@@ -515,9 +517,57 @@ function stringValidator(
 	);
 }
 
+type NumericBound = { value: number; exclusive: boolean };
+
+// 3.0 flags `minimum` exclusive with a boolean, 3.1 gives a number, and the tighter bound wins
+function lowerBound(schema: SchemaObject): NumericBound | undefined {
+	const { minimum, exclusiveMinimum } = schema;
+
+	if (
+		typeof exclusiveMinimum === "number" &&
+		(minimum === undefined || exclusiveMinimum >= minimum)
+	) {
+		return { value: exclusiveMinimum, exclusive: true };
+	}
+
+	return minimum === undefined
+		? undefined
+		: { value: minimum, exclusive: exclusiveMinimum === true };
+}
+
+function upperBound(schema: SchemaObject): NumericBound | undefined {
+	const { maximum, exclusiveMaximum } = schema;
+
+	if (
+		typeof exclusiveMaximum === "number" &&
+		(maximum === undefined || exclusiveMaximum <= maximum)
+	) {
+		return { value: exclusiveMaximum, exclusive: true };
+	}
+
+	return maximum === undefined
+		? undefined
+		: { value: maximum, exclusive: exclusiveMaximum === true };
+}
+
+function boundChecks(schema: SchemaObject, literal: (value: number) => string) {
+	const lower = lowerBound(schema);
+	const upper = upperBound(schema);
+
+	return [
+		lower &&
+			vcall(lower.exclusive ? "gtValue" : "minValue", literal(lower.value)),
+		upper &&
+			vcall(upper.exclusive ? "ltValue" : "maxValue", literal(upper.value)),
+	] as const;
+}
+
 // JSON Schema converters copy this as `pattern`, and cannot see the bounds checked after it
 function integerStringCheck(schema: SchemaObject) {
-	return schema.minimum !== undefined && schema.minimum >= 0
+	const lower = lowerBound(schema);
+
+	// an integer above -1 is at least 0
+	return lower && lower.value >= (lower.exclusive ? -1 : 0)
 		? vcall("digits")
 		: vcall("regex", String.raw`/^-?\d+$/u`);
 }
@@ -530,12 +580,7 @@ function int64NumberBranch(
 	return maybePipe(
 		vcall("number"),
 		vcall("integer"),
-		schema.minimum === undefined
-			? undefined
-			: vcall("minValue", numericLiteral(schema.minimum)),
-		schema.maximum === undefined
-			? undefined
-			: vcall("maxValue", numericLiteral(schema.maximum)),
+		...boundChecks(schema, numericLiteral),
 		vcall("toBigint"),
 		bigintValidator,
 	);
@@ -549,12 +594,7 @@ function int64Validator(
 ) {
 	const baseValidator = maybePipe(
 		vcall("bigint"),
-		schema.minimum === undefined
-			? undefined
-			: vcall("minValue", bigintLiteral(schema.minimum)),
-		schema.maximum === undefined
-			? undefined
-			: vcall("maxValue", bigintLiteral(schema.maximum)),
+		...boundChecks(schema, bigintLiteral),
 		typescriptHintSchema,
 	);
 
@@ -589,12 +629,7 @@ function numberValidator(
 		maybePipe(
 			vcall("number"),
 			isInteger ? vcall("integer") : undefined,
-			schema.minimum === undefined
-				? undefined
-				: vcall("minValue", numericLiteral(schema.minimum)),
-			schema.maximum === undefined
-				? undefined
-				: vcall("maxValue", numericLiteral(schema.maximum)),
+			...boundChecks(schema, numericLiteral),
 			typescriptHintSchema,
 		),
 		isNullable,

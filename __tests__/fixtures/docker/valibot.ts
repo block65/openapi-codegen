@@ -28479,13 +28479,13 @@ export const containerCreateCommandResponseSchema = v.looseObject({
 });
 export const inputContainerCreateCommandQuerySchema = v.strictObject({
 	name: v.optional(
-		v.pipe(v.string(), v.regex(new RegExp("^/?[a-zA-Z0-9][a-zA-Z0-9_.-]+$"))),
+		v.pipe(v.string(), v.regex(/^\/?[a-zA-Z0-9][a-zA-Z0-9_.-]+$/u)),
 	),
 	platform: v.optional(v.string()),
 });
 export const containerCreateCommandQuerySchema = v.strictObject({
 	name: v.exactOptional(
-		v.pipe(v.string(), v.regex(new RegExp("^/?[a-zA-Z0-9][a-zA-Z0-9_.-]+$"))),
+		v.pipe(v.string(), v.regex(/^\/?[a-zA-Z0-9][a-zA-Z0-9_.-]+$/u)),
 	),
 	platform: v.exactOptional(v.pipe(v.string(), v.trim())),
 });

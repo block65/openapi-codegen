@@ -21,9 +21,9 @@ const jsonValueSchema: v.GenericSchema<JsonValue> = v.lazy(() =>
 );
 export const inputPromoCodeSchema = v.pipe(
 	v.string(),
-	v.minLength(1),
-	v.maxLength(256),
-	v.regex(new RegExp("/^[A-Z0-9]$/")),
+	v.minCodePoints(1),
+	v.maxCodePoints(256),
+	v.regex(/\/^[A-Z0-9]$\//u),
 );
 export const promoCodeSchema = inputPromoCodeSchema;
 /** The API version */
@@ -46,7 +46,7 @@ export const inputAccountTierSchema = v.picklist(["free", "pro", "enterprise"]);
 export const accountTierSchema = inputAccountTierSchema;
 export const inputEmbedUrlSchema = v.pipe(
 	v.string(),
-	v.regex(new RegExp(String.raw`^https://embed\.example\.com/.+$`)),
+	v.regex(/^https:\/\/embed\.example\.com\/.+$/u),
 	v.custom<`https://embed.example.com/${string}`>(() => true),
 );
 export const embedUrlSchema = inputEmbedUrlSchema;
@@ -54,21 +54,21 @@ export const inputEventSourceSchema = v.union([
 	v.picklist(["native"]),
 	v.pipe(
 		v.string(),
-		v.regex(new RegExp(String.raw`^https://embed\.example\.com/.+$`)),
+		v.regex(/^https:\/\/embed\.example\.com\/.+$/u),
 		v.custom<`https://embed.example.com/${string}`>(() => true),
 	),
 	v.pipe(
 		v.string(),
-		v.regex(new RegExp(String.raw`^https://syndicated\.example\.com/.+$`)),
+		v.regex(/^https:\/\/syndicated\.example\.com\/.+$/u),
 		v.custom<`https://syndicated.example.com/${string}`>(() => true),
 	),
 ]);
 export const eventSourceSchema = inputEventSourceSchema;
 export const inputStripeIdSchema = v.pipe(
 	v.string(),
-	v.minLength(11),
-	v.maxLength(255),
-	v.regex(new RegExp(String.raw`^(pm|cus|sub)_\w{8,}$`)),
+	v.minCodePoints(11),
+	v.maxCodePoints(255),
+	v.regex(/^(pm|cus|sub)_\w{8,}$/u),
 );
 export const stripeIdSchema = inputStripeIdSchema;
 export const inputDateTimeSchema = v.pipe(
@@ -114,9 +114,9 @@ export const inputPlanSkuSchema = v.picklist([
 export const planSkuSchema = inputPlanSkuSchema;
 export const inputIdSchema = v.pipe(
 	v.string(),
-	v.minLength(1),
-	v.maxLength(16),
-	v.regex(new RegExp("^[a-zA-Z0-9]+$")),
+	v.minCodePoints(1),
+	v.maxCodePoints(16),
+	v.regex(/^[a-zA-Z0-9]+$/u),
 );
 export const idSchema = inputIdSchema;
 export const inputBillingSubscriptionIdentifiersSchema = v.strictObject({
@@ -164,14 +164,14 @@ export const longRunningOperationFailSchema =
 	inputLongRunningOperationFailSchema;
 export const inputStringU8Schema = v.pipe(
 	v.string(),
-	v.minLength(1),
-	v.maxLength(256),
+	v.minCodePoints(1),
+	v.maxCodePoints(256),
 );
 export const stringU8Schema = v.pipe(
 	v.string(),
 	v.trim(),
-	v.minLength(1),
-	v.maxLength(256),
+	v.minCodePoints(1),
+	v.maxCodePoints(256),
 );
 export const inputBillingSubscriptionPromoCodeLongRunningOperationSuccessSchema =
 	v.strictObject({
@@ -208,14 +208,14 @@ export const updateBillingSubscriptionPromoCodeRequestSchema =
 /** Reasonable string to be used as a name of a person, or an object */
 export const inputNameSchema = v.pipe(
 	v.string(),
-	v.minLength(2),
-	v.maxLength(512),
+	v.minCodePoints(2),
+	v.maxCodePoints(512),
 );
 export const nameSchema = v.pipe(
 	v.string(),
 	v.trim(),
-	v.minLength(2),
-	v.maxLength(512),
+	v.minCodePoints(2),
+	v.maxCodePoints(512),
 );
 export const inputUpdateBillingSubscriptionRequestSchema = v.pipe(
 	v.strictObject({
@@ -341,9 +341,9 @@ export const linkBillingAccountRequestSchema =
 	inputLinkBillingAccountRequestSchema;
 export const inputUrlSchema = v.pipe(
 	v.string(),
-	v.minLength(1),
-	v.maxLength(2048),
-	v.regex(new RegExp("^https://.*")),
+	v.minCodePoints(1),
+	v.maxCodePoints(2048),
+	v.regex(/^https:\/\/.*/u),
 );
 export const urlSchema = inputUrlSchema;
 export const inputBillingAccountPortalSchema = v.strictObject({
@@ -352,9 +352,9 @@ export const inputBillingAccountPortalSchema = v.strictObject({
 export const billingAccountPortalSchema = inputBillingAccountPortalSchema;
 export const inputOriginSchema = v.pipe(
 	v.string(),
-	v.minLength(1),
-	v.maxLength(263),
-	v.regex(new RegExp("^https://.*$")),
+	v.minCodePoints(1),
+	v.maxCodePoints(263),
+	v.regex(/^https:\/\/.*$/u),
 );
 export const originSchema = inputOriginSchema;
 export const inputBillingAccountPortalRequestSchema = v.strictObject({
@@ -365,7 +365,7 @@ export const billingAccountPortalRequestSchema =
 	inputBillingAccountPortalRequestSchema;
 export const inputTimeZoneSchema = v.pipe(
 	v.string(),
-	v.regex(new RegExp(String.raw`^\w{1,32}/\w{1,32}$`)),
+	v.regex(/^\w{1,32}\/\w{1,32}$/u),
 );
 export const timeZoneSchema = inputTimeZoneSchema;
 export const inputBillingLocaleSchema = v.picklist(["en"]);
@@ -401,15 +401,15 @@ export const billingCountrySchema = inputBillingCountrySchema;
 export const inputEmailSchema = v.pipe(
 	v.string(),
 	v.email(),
-	v.minLength(6),
-	v.maxLength(512),
+	v.minCodePoints(6),
+	v.maxCodePoints(512),
 );
 export const emailSchema = v.pipe(
 	v.string(),
 	v.trim(),
 	v.email(),
-	v.minLength(6),
-	v.maxLength(512),
+	v.minCodePoints(6),
+	v.maxCodePoints(512),
 );
 export const inputBillingAccountIdentifiersSchema = v.strictObject({
 	billingAccountId: inputIdSchema,

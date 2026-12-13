@@ -51,12 +51,12 @@ exports[`a $ref into part of a schema inlines that subschema > valibot.ts 1`] = 
 
 export const inputAddressSchema = v.looseObject(
     {
-        "postcode": v.optional(v.pipe(v.string(), v.regex(new RegExp("^[0-9]{4}$"))))
+        "postcode": v.optional(v.pipe(v.string(), v.regex(/^[0-9]{4}$/u)))
         ,
     });
 export const addressSchema = v.looseObject(
     {
-        "postcode": v.exactOptional(v.pipe(v.string(), v.regex(new RegExp("^[0-9]{4}$"))))
+        "postcode": v.exactOptional(v.pipe(v.string(), v.regex(/^[0-9]{4}$/u)))
         ,
     });
 export const inputParcelSchema = v.looseObject(
@@ -64,7 +64,7 @@ export const inputParcelSchema = v.looseObject(
         /**
          * Where the parcel goes
          */
-        "to": v.optional(v.pipe(v.string(), v.regex(new RegExp("^[0-9]{4}$"))))
+        "to": v.optional(v.pipe(v.string(), v.regex(/^[0-9]{4}$/u)))
         ,
     });
 export const parcelSchema = v.looseObject(
@@ -72,7 +72,7 @@ export const parcelSchema = v.looseObject(
         /**
          * Where the parcel goes
          */
-        "to": v.exactOptional(v.pipe(v.string(), v.regex(new RegExp("^[0-9]{4}$"))))
+        "to": v.exactOptional(v.pipe(v.string(), v.regex(/^[0-9]{4}$/u)))
         ,
     });
 "
