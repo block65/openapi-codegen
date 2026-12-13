@@ -160,13 +160,11 @@ function temporalConstraint(
 		return;
 	}
 
-	const message = JSON.stringify(format);
-
 	if (hinted) {
-		return vcall("regex", temporal.regex, message);
+		return vcall("regex", temporal.regex, temporal.message);
 	}
 
-	return `v.custom<${typeName ?? temporal.type}>((input) => typeof input === "string" && ${temporal.regex}.test(input), ${message})`;
+	return `v.custom<${typeName ?? temporal.type}>((input) => typeof input === "string" && ${temporal.regex}.test(input), ${temporal.message})`;
 }
 
 function shouldCoerceString(schema: SchemaObject) {
