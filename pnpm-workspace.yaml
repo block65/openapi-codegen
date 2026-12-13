@@ -6,7 +6,6 @@ minimumReleaseAgeExclude:
   - "@block65/oxlint-tsgolint@7.0.200600"
   - "@block65/oxlint-tsgolint-linux-arm64@7.0.200600"
   - "@block65/oxlint-tsgolint-linux-x64@7.0.200600"
-  - "@block65/rest-client@16.0.0"
 
 overrides:
   oxlint: npm:@block65/oxlint@>=1.93.0
