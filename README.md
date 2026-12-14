@@ -18,11 +18,11 @@ run.
 
 | package                    | version   | needed by                            |
 | -------------------------- | --------- | ------------------------------------ |
-| `@block65/rest-client`     | `^14.2.0` | `commands.ts`, `main.ts`, `hono.ts`  |
-| `type-fest`                | `^5.10.0` | `commands.ts`, `main.ts`, `types.ts` |
-| `valibot`                  | `^1.5.0`  | `valibot.ts`                         |
-| `hono`                     | `^4.13.8` | `hono.ts`                            |
-| `@hono/standard-validator` | `^0.4.0`  | `hono.ts`                            |
+| `@block65/rest-client`     | `^16.0.2` | `commands.ts`, `main.ts`, `hono.ts`  |
+| `type-fest`                | `^6.0.3`  | `commands.ts`, `main.ts`, `types.ts` |
+| `valibot`                  | `^1.6.0`  | `valibot.ts`                         |
+| `hono`                     | `^5.0.2`  | `hono.ts`                            |
+| `@hono/standard-validator` | `^0.4.1`  | `hono.ts`                            |
 
 `commands-validated.ts` and `enums.ts` import nothing external.
 

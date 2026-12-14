@@ -20,11 +20,11 @@
 		"preversion": "just check"
 	},
 	"dependencies": {
-		"camelcase": "^9.0.0",
+		"camelcase": "^10.0.0",
 		"toposort": "^2.0.2",
 		"ts-morph": "^28.0.0",
 		"word-wrap": "^1.2.5",
-		"yargs": "^18.2.0"
+		"yargs": "^18.2.1"
 	},
 	"devDependencies": {
 		"@block65/rest-client": "^16.0.2",
@@ -36,13 +36,13 @@
 		"@types/yargs": "^17.0.35",
 		"@valibot/to-json-schema": "^1.8.1",
 		"fallow": "^3.57.0",
-		"hono": "^4.13.9",
+		"hono": "^5.0.2",
 		"js-yaml": "^5.6.0",
 		"openapi3-ts": "^4.6.3",
 		"oxfmt": "^0.82.0",
 		"oxlint": "^1.93.0",
 		"oxlint-tsgolint": "^7.0.2006",
-		"type-fest": "^5.10.0",
+		"type-fest": "^6.0.3",
 		"typescript": "^7.0.2",
 		"undici": "^8.14.1",
 		"valibot": "^1.6.0",
@@ -50,11 +50,11 @@
 		"vitest": "^5.1.2"
 	},
 	"peerDependencies": {
-		"@block65/rest-client": "^16.0.0",
-		"@hono/standard-validator": "^0.4.0",
-		"hono": "^4.13.8",
-		"type-fest": "^5.10.0",
-		"valibot": "^1.5.0"
+		"@block65/rest-client": "^16.0.2",
+		"@hono/standard-validator": "^0.4.1",
+		"hono": "^5.0.2",
+		"type-fest": "^6.0.3",
+		"valibot": "^1.6.0"
 	},
 	"engines": {
 		"node": ">=26.0.0"
