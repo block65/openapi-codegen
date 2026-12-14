@@ -61,7 +61,7 @@ const GENERATOR_KEY = "#generator";
 async function generatorRevision() {
 	const lib = import.meta.dirname;
 	const root = path.join(lib, "..");
-	const entries = await readdir(lib);
+	const entries = await readdir(lib, { recursive: true });
 	const sources = entries
 		.filter((name) => name.endsWith(".ts"))
 		.toSorted()

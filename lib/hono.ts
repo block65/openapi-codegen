@@ -3,6 +3,7 @@ import camelcase from "camelcase";
 import type { ParameterStyle } from "openapi3-ts/oas32";
 import type { Project, SourceFile } from "ts-morph";
 import { VariableDeclarationKind } from "ts-morph";
+import { emittedFunction, emittedTypeAlias } from "./emitted-source.ts";
 import { siblingModuleSpecifier, typedEntries } from "./utils.ts";
 
 // OAS 3.2 §4.12.6 defines these four styles for a query parameter. `satisfies`
@@ -50,14 +51,12 @@ export function createHonoFile(
 
 	// sValidator's own parameter names the schema constraint, which keeps
 	// @standard-schema/spec out of the imports for a type erased at runtime
-	file.addTypeAlias({
-		name: "StandardSchema",
-		type: "Parameters<typeof sValidator>[1]",
-	});
+	file.addTypeAlias(emittedTypeAlias("hono.ts", "StandardSchema"));
 
 	// sValidator returns a 400 JSON body on a failed validation. The hook throws
 	// first, so a caller's error handler keeps seeing PublicValidationError
 	file.addFunction({
+		...emittedFunction("hono.ts", "validate"),
 		leadingTrivia: [
 			"// The query arrives here as Hono parsed it, and nothing below decodes\n",
 			"// it. A lone value for a repeated-key array stays a string, comma,\n",
@@ -66,22 +65,6 @@ export function createHonoFile(
 			"// decodes the query before this middleware or replaces it, reading the\n",
 			"// style and explode from the query spec each operation exports below.\n",
 		],
-		name: "validate",
-		typeParameters: [
-			{ name: "TSchema", constraint: "StandardSchema" },
-			{ name: "TTarget", constraint: "keyof ValidationTargets" },
-		],
-		parameters: [
-			{ name: "target", type: "TTarget" },
-			{ name: "schema", type: "TSchema" },
-		],
-		statements: `
-      return sValidator(target, schema, (result) => {
-        if (!result.success) {
-          throw PublicValidationError.fromIssues(result.error);
-        }
-      });
-    `,
 	});
 
 	return file;

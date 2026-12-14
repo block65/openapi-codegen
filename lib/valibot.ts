@@ -13,6 +13,7 @@ import {
 import type { Primitive } from "type-fest";
 import type * as v from "valibot";
 import { openChunk } from "./chunks.ts";
+import { emittedArrow, emittedVariable } from "./emitted-source.ts";
 import { schemaRef } from "./refs.ts";
 import { temporalFormat } from "./temporal.ts";
 import {
@@ -166,10 +167,10 @@ function temporalConstraint(
 	}
 
 	if (hinted) {
-		return vcall("check", `(input) => ${temporal.test}`, temporal.message);
+		return vcall("check", temporal.test, temporal.message);
 	}
 
-	return `v.custom<${typeName ?? temporal.type}>((input) => typeof input === "string" && ${temporal.test}, ${temporal.message})`;
+	return `v.custom<${typeName ?? temporal.type}>(${temporal.test}, ${temporal.message})`;
 }
 
 function shouldCoerceString(schema: SchemaObject) {
@@ -366,7 +367,9 @@ function extensionHintSchema(schema: SchemaObject) {
 			? schema["x-typescript-hint"]
 			: undefined;
 
-	return typescriptHint ? `v.custom<${typescriptHint}>(() => true)` : undefined;
+	return typescriptHint
+		? `v.custom<${typescriptHint}>(${emittedArrow("valibot.ts", "isAnyValue")})`
+		: undefined;
 }
 
 function enumValidator(values: unknown[], isNullable: boolean) {
@@ -930,16 +933,10 @@ export function addJsonValueSchemaWhenUsed(file: SourceFile) {
 
 	// A value a schema leaves open is checked as JSON, recursively, so both
 	// sides type it as JsonValue
-	file.insertVariableStatement(file.getImportDeclarations().length, {
-		declarationKind: VariableDeclarationKind.Const,
-		declarations: [
-			{
-				name: jsonValueSchema,
-				type: "v.GenericSchema<JsonValue>",
-				initializer: `v.lazy(() => v.union([v.string(), v.number(), v.boolean(), v.null(), v.record(v.string(), ${jsonValueSchema}), v.array(${jsonValueSchema})]))`,
-			},
-		],
-	});
+	file.insertVariableStatement(
+		file.getImportDeclarations().length,
+		emittedVariable("valibot.ts", jsonValueSchema),
+	);
 }
 
 export function createValibotFile(project: Project, outputDir: string) {

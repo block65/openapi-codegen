@@ -20,6 +20,7 @@ import {
 } from "ts-morph";
 import type { Simplify } from "type-fest";
 import { openChunk, joinChunks } from "./chunks.ts";
+import { emittedFunction } from "./emitted-source.ts";
 import {
 	addSchemaImportsToHonoFile,
 	createHonoFile,
@@ -427,7 +428,7 @@ function addModulePreambles({ commandsFile, typesFile }: OutputFiles) {
 	});
 
 	commandsFile.addFunction({
-		name: "encodePath",
+		...emittedFunction("commands.ts", "encodePath"),
 		docs: [
 			{
 				description: wordWrap(
@@ -441,12 +442,6 @@ function addModulePreambles({ commandsFile, typesFile }: OutputFiles) {
 				],
 			},
 		],
-		parameters: [
-			{ name: "strings", type: "TemplateStringsArray" },
-			{ name: "...values", type: "string[]" },
-		],
-		statements:
-			"return String.raw({ raw: strings }, ...values.map((value) => encodeURIComponent(value)));",
 	});
 
 	commandsFile.addImportDeclaration({

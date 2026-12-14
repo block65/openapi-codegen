@@ -1,40 +1,41 @@
-// Rejects a day its month lacks, as the format regexes admit any day from 01 to 31
-const dayExists =
-	"Number(input.slice(8, 10)) <= Temporal.PlainYearMonth.from(input.slice(0, 7)).daysInMonth";
+import { emittedArrow } from "./emitted-source.ts";
+
+const tests = {
+	date: emittedArrow("temporal.ts", "isDate"),
+	time: emittedArrow("temporal.ts", "isTime"),
+	dateTime: emittedArrow("temporal.ts", "isDateTime"),
+	duration: emittedArrow("temporal.ts", "isDuration"),
+};
 
 /**
- * Maps an RFC 3339 temporal format to the expression that tests `input`, the
- * template-literal type every match satisfies, and the string literal a
- * failed test reports
+ * Maps an RFC 3339 temporal format to its test, type and message. The test is
+ * the source of an arrow function. The type is the template literal every
+ * match satisfies, and the message names the format in a failed test
  */
 export function temporalFormat(format: string | undefined) {
-	// RFC 3339 departs from ISO 8601 in ways these patterns encode. `date-time`
-	// and `time` require an offset. The seconds field admits a leap second of
-	// `60`. `T` and `Z` may be lower case, and a space may separate the date
-	// from the time. `duration` follows the ISO 8601 grammar in Appendix A
 	switch (format) {
 		case "date":
 			return {
 				message: '"date"',
-				test: String.raw`/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/u.test(input) && ${dayExists}`,
+				test: tests.date,
 				type: "`${number}-${number}-${number}`",
 			};
 		case "time":
 			return {
 				message: '"time"',
-				test: String.raw`/^([01]\d|2[0-3]):[0-5]\d:([0-5]\d|60)(\.\d+)?([Zz]|[+-]([01]\d|2[0-3]):[0-5]\d)$/u.test(input)`,
+				test: tests.time,
 				type: "`${number}:${number}:${number}${string}`",
 			};
 		case "date-time":
 			return {
 				message: '"date-time"',
-				test: String.raw`/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])[Tt ]([01]\d|2[0-3]):[0-5]\d:([0-5]\d|60)(\.\d+)?([Zz]|[+-]([01]\d|2[0-3]):[0-5]\d)$/u.test(input) && ${dayExists}`,
+				test: tests.dateTime,
 				type: '`${number}-${number}-${number}${"T" | "t" | " "}${number}:${number}:${number}${string}`',
 			};
 		case "duration":
 			return {
 				message: '"duration"',
-				test: String.raw`/^P(?!$)((\d+Y)?(\d+M)?(\d+W)?(\d+D)?)(T(?=\d)(\d+H)?(\d+M)?(\d+(\.\d+)?S)?)?$/u.test(input)`,
+				test: tests.duration,
 				type: "`P${string}`",
 			};
 		default:
