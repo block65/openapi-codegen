@@ -153,12 +153,8 @@ function minMaxProperties(schema: SchemaObject) {
 
 const noTrimFormats = new Set(["uuid", "byte", "binary", "password"]);
 
-// Rejects a day its month lacks, as the regex admits any day from 01 to 31
-const dayInMonth =
-	"Number(input.slice(8, 10)) <= Temporal.PlainYearMonth.from(input.slice(0, 7)).daysInMonth";
-
-// Runs the format's checks in `v.custom` to type the output, or alone when a type hint names it
-function temporalConstraints(
+// Runs the format's test in `v.custom` to type the output, or in `v.check` under a type hint
+function temporalConstraint(
 	format: string | undefined,
 	typeName: string | undefined,
 	hinted: boolean,
@@ -166,31 +162,14 @@ function temporalConstraints(
 	const temporal = temporalFormat(format);
 
 	if (!temporal) {
-		return [];
+		return;
 	}
 
 	if (hinted) {
-		const regex = vcall("regex", temporal.regex, temporal.message);
-
-		// valibot runs the check after a failed regex too, and the regex
-		// already reports that value
-		return temporal.calendar
-			? [
-					regex,
-					vcall(
-						"check",
-						`(input) => !${temporal.regex}.test(input) || ${dayInMonth}`,
-						temporal.message,
-					),
-				]
-			: [regex];
+		return vcall("check", `(input) => ${temporal.test}`, temporal.message);
 	}
 
-	const calendar = temporal.calendar ? ` && ${dayInMonth}` : "";
-
-	return [
-		`v.custom<${typeName ?? temporal.type}>((input) => typeof input === "string" && ${temporal.regex}.test(input)${calendar}, ${temporal.message})`,
-	];
+	return `v.custom<${typeName ?? temporal.type}>((input) => typeof input === "string" && ${temporal.test}, ${temporal.message})`;
 }
 
 function shouldCoerceString(schema: SchemaObject) {
@@ -491,7 +470,7 @@ function stringValidator(
 			shouldTrim ? vcall("trim") : undefined,
 			schema.format === "email" ? vcall("email") : undefined,
 			schema.format === "uuid" ? vcall("uuid") : undefined,
-			...temporalConstraints(
+			temporalConstraint(
 				schema.format,
 				temporalTypeName,
 				typescriptHintSchema !== undefined,

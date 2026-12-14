@@ -1,7 +1,11 @@
+// Rejects a day its month lacks, as the format regexes admit any day from 01 to 31
+const dayExists =
+	"Number(input.slice(8, 10)) <= Temporal.PlainYearMonth.from(input.slice(0, 7)).daysInMonth";
+
 /**
- * Maps an RFC 3339 temporal format to the regex literal that checks a value,
- * the template-literal type every match satisfies, and the string literal a
- * failed check reports. `calendar` marks a value that starts with a date
+ * Maps an RFC 3339 temporal format to the expression that tests `input`, the
+ * template-literal type every match satisfies, and the string literal a
+ * failed test reports
  */
 export function temporalFormat(format: string | undefined) {
 	// RFC 3339 departs from ISO 8601 in ways these patterns encode. `date-time`
@@ -11,30 +15,26 @@ export function temporalFormat(format: string | undefined) {
 	switch (format) {
 		case "date":
 			return {
-				calendar: true,
 				message: '"date"',
-				regex: String.raw`/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/u`,
+				test: String.raw`/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/u.test(input) && ${dayExists}`,
 				type: "`${number}-${number}-${number}`",
 			};
 		case "time":
 			return {
-				calendar: false,
 				message: '"time"',
-				regex: String.raw`/^([01]\d|2[0-3]):[0-5]\d:([0-5]\d|60)(\.\d+)?([Zz]|[+-]([01]\d|2[0-3]):[0-5]\d)$/u`,
+				test: String.raw`/^([01]\d|2[0-3]):[0-5]\d:([0-5]\d|60)(\.\d+)?([Zz]|[+-]([01]\d|2[0-3]):[0-5]\d)$/u.test(input)`,
 				type: "`${number}:${number}:${number}${string}`",
 			};
 		case "date-time":
 			return {
-				calendar: true,
 				message: '"date-time"',
-				regex: String.raw`/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])[Tt ]([01]\d|2[0-3]):[0-5]\d:([0-5]\d|60)(\.\d+)?([Zz]|[+-]([01]\d|2[0-3]):[0-5]\d)$/u`,
+				test: String.raw`/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])[Tt ]([01]\d|2[0-3]):[0-5]\d:([0-5]\d|60)(\.\d+)?([Zz]|[+-]([01]\d|2[0-3]):[0-5]\d)$/u.test(input) && ${dayExists}`,
 				type: '`${number}-${number}-${number}${"T" | "t" | " "}${number}:${number}:${number}${string}`',
 			};
 		case "duration":
 			return {
-				calendar: false,
 				message: '"duration"',
-				regex: String.raw`/^P(?!$)((\d+Y)?(\d+M)?(\d+W)?(\d+D)?)(T(?=\d)(\d+H)?(\d+M)?(\d+(\.\d+)?S)?)?$/u`,
+				test: String.raw`/^P(?!$)((\d+Y)?(\d+M)?(\d+W)?(\d+D)?)(T(?=\d)(\d+H)?(\d+M)?(\d+(\.\d+)?S)?)?$/u.test(input)`,
 				type: "`P${string}`",
 			};
 		default:

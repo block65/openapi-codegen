@@ -10,14 +10,14 @@ export const inputWindowSchema = v.strictObject(
     {
         "opensAt": v.pipe(v.string(), v.custom<\`\${number}-\${number}-\${number}\${"T" | "t" | " "}\${number}:\${number}:\${number}\${string}\`>((input) => typeof input === "string" && /^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])[Tt ]([01]\\d|2[0-3]):[0-5]\\d:([0-5]\\d|60)(\\.\\d+)?([Zz]|[+-]([01]\\d|2[0-3]):[0-5]\\d)$/u.test(input) && Number(input.slice(8, 10)) <= Temporal.PlainYearMonth.from(input.slice(0, 7)).daysInMonth, "date-time"))
         ,
-        "closesAt": v.optional(v.pipe(v.string(), v.regex(/^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])[Tt ]([01]\\d|2[0-3]):[0-5]\\d:([0-5]\\d|60)(\\.\\d+)?([Zz]|[+-]([01]\\d|2[0-3]):[0-5]\\d)$/u, "date-time"), v.check((input) => !/^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])[Tt ]([01]\\d|2[0-3]):[0-5]\\d:([0-5]\\d|60)(\\.\\d+)?([Zz]|[+-]([01]\\d|2[0-3]):[0-5]\\d)$/u.test(input) || Number(input.slice(8, 10)) <= Temporal.PlainYearMonth.from(input.slice(0, 7)).daysInMonth, "date-time"), v.custom<Timestamp>(() => true)))
+        "closesAt": v.optional(v.pipe(v.string(), v.check((input) => /^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])[Tt ]([01]\\d|2[0-3]):[0-5]\\d:([0-5]\\d|60)(\\.\\d+)?([Zz]|[+-]([01]\\d|2[0-3]):[0-5]\\d)$/u.test(input) && Number(input.slice(8, 10)) <= Temporal.PlainYearMonth.from(input.slice(0, 7)).daysInMonth, "date-time"), v.custom<Timestamp>(() => true)))
         ,
     });
 export const windowSchema = v.strictObject(
     {
         "opensAt": v.pipe(v.string(), v.trim(), v.custom<\`\${number}-\${number}-\${number}\${"T" | "t" | " "}\${number}:\${number}:\${number}\${string}\`>((input) => typeof input === "string" && /^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])[Tt ]([01]\\d|2[0-3]):[0-5]\\d:([0-5]\\d|60)(\\.\\d+)?([Zz]|[+-]([01]\\d|2[0-3]):[0-5]\\d)$/u.test(input) && Number(input.slice(8, 10)) <= Temporal.PlainYearMonth.from(input.slice(0, 7)).daysInMonth, "date-time"))
         ,
-        "closesAt": v.exactOptional(v.pipe(v.string(), v.trim(), v.regex(/^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])[Tt ]([01]\\d|2[0-3]):[0-5]\\d:([0-5]\\d|60)(\\.\\d+)?([Zz]|[+-]([01]\\d|2[0-3]):[0-5]\\d)$/u, "date-time"), v.check((input) => !/^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])[Tt ]([01]\\d|2[0-3]):[0-5]\\d:([0-5]\\d|60)(\\.\\d+)?([Zz]|[+-]([01]\\d|2[0-3]):[0-5]\\d)$/u.test(input) || Number(input.slice(8, 10)) <= Temporal.PlainYearMonth.from(input.slice(0, 7)).daysInMonth, "date-time"), v.custom<Timestamp>(() => true)))
+        "closesAt": v.exactOptional(v.pipe(v.string(), v.trim(), v.check((input) => /^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])[Tt ]([01]\\d|2[0-3]):[0-5]\\d:([0-5]\\d|60)(\\.\\d+)?([Zz]|[+-]([01]\\d|2[0-3]):[0-5]\\d)$/u.test(input) && Number(input.slice(8, 10)) <= Temporal.PlainYearMonth.from(input.slice(0, 7)).daysInMonth, "date-time"), v.custom<Timestamp>(() => true)))
         ,
     });
 "
