@@ -31,7 +31,9 @@ export const inputCalendarDateSchema = v.pipe(
 	v.custom<CalendarDate>(
 		(input) =>
 			typeof input === "string" &&
-			/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/u.test(input),
+			/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/u.test(input) &&
+			Number(input.slice(8, 10)) <=
+				Temporal.PlainYearMonth.from(input.slice(0, 7)).daysInMonth,
 		"date",
 	),
 );
@@ -41,7 +43,9 @@ export const calendarDateSchema = v.pipe(
 	v.custom<CalendarDate>(
 		(input) =>
 			typeof input === "string" &&
-			/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/u.test(input),
+			/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/u.test(input) &&
+			Number(input.slice(8, 10)) <=
+				Temporal.PlainYearMonth.from(input.slice(0, 7)).daysInMonth,
 		"date",
 	),
 );
@@ -176,7 +180,9 @@ export const inputDateTimeSchema = v.pipe(
 			typeof input === "string" &&
 			/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])[Tt ]([01]\d|2[0-3]):[0-5]\d:([0-5]\d|60)(\.\d+)?([Zz]|[+-]([01]\d|2[0-3]):[0-5]\d)$/u.test(
 				input,
-			),
+			) &&
+			Number(input.slice(8, 10)) <=
+				Temporal.PlainYearMonth.from(input.slice(0, 7)).daysInMonth,
 		"date-time",
 	),
 );
@@ -188,7 +194,9 @@ export const dateTimeSchema = v.pipe(
 			typeof input === "string" &&
 			/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])[Tt ]([01]\d|2[0-3]):[0-5]\d:([0-5]\d|60)(\.\d+)?([Zz]|[+-]([01]\d|2[0-3]):[0-5]\d)$/u.test(
 				input,
-			),
+			) &&
+			Number(input.slice(8, 10)) <=
+				Temporal.PlainYearMonth.from(input.slice(0, 7)).daysInMonth,
 		"date-time",
 	),
 );

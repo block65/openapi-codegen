@@ -22,7 +22,10 @@ import {
 // regex-accepted values, so `satisfies` fails where a format's type is narrower than its regex
 const dates = [
 	"2024-02-29",
+	"2000-02-29",
+	"0000-02-29",
 	"0000-01-01",
+	"2021-04-30",
 	"9999-12-31",
 ] as const satisfies readonly CalendarDate[];
 
@@ -115,6 +118,13 @@ test.each([
 	["date-time", inputDateTimeSchema, "2024-01-01T24:00:00Z"],
 	["date", calendarDateSchema, "2024-1-01"],
 	["date", inputCalendarDateSchema, "2024-01-32"],
+	["date", calendarDateSchema, "2021-02-29"],
+	["date", calendarDateSchema, "2100-02-29"],
+	["date", inputCalendarDateSchema, "1900-02-29"],
+	["date", calendarDateSchema, "2024-02-30"],
+	["date", inputCalendarDateSchema, "2021-04-31"],
+	["date-time", dateTimeSchema, "2021-02-29T00:00:00Z"],
+	["date-time", inputDateTimeSchema, "2021-11-31T00:00:00Z"],
 	["time", wallTimeSchema, "12:00:00"],
 	["time", inputWallTimeSchema, "12:60:00Z"],
 	["duration", trialLengthSchema, "P"],

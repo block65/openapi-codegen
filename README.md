@@ -38,6 +38,13 @@ The generated files import each other by their real names, such as
 `allowImportingTsExtensions`, together with `noEmit`, `emitDeclarationOnly` or
 `rewriteRelativeImportExtensions`. The `@block65/tsconfig` presets set these.
 
+## Temporal
+
+`valibot.ts` uses the global `Temporal` to check that a `date` or `date-time`
+names a real day. The runtime needs `Temporal`, and the tsconfig needs
+`esnext.temporal` in `lib`. Node.js 26 has it. A browser without it, such as
+Safari, needs a polyfill.
+
 ## Query strings on the server
 
 Generated `hono.ts` validates the query exactly as Hono parsed it. It decodes
