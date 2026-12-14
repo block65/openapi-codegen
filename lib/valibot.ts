@@ -13,7 +13,11 @@ import {
 import type { Primitive } from "type-fest";
 import type * as v from "valibot";
 import { openChunk } from "./chunks.ts";
-import { emittedFunction, emittedVariable } from "./emitted-source.ts";
+import {
+	emittedFunction,
+	emittedVariable,
+	emittedDependencies,
+} from "./emitted-source.ts";
 import { schemaRef } from "./refs.ts";
 import { temporalFormat } from "./temporal.ts";
 import {
@@ -154,7 +158,7 @@ function minMaxProperties(schema: SchemaObject) {
 
 const noTrimFormats = new Set(["uuid", "byte", "binary", "password"]);
 
-// Runs the format's test in `v.custom` to type the output, or in `v.check` under a type hint
+// Runs the format's predicate in `v.custom` to type the output, or in `v.check` under a type hint
 function temporalConstraint(
 	format: string | undefined,
 	typeName: string | undefined,
@@ -167,10 +171,10 @@ function temporalConstraint(
 	}
 
 	if (hinted) {
-		return vcall("check", temporal.test, temporal.message);
+		return vcall("check", temporal.predicate, temporal.message);
 	}
 
-	return `v.custom<${typeName ?? temporal.type}>(${temporal.test}, ${temporal.message})`;
+	return `v.custom<${typeName ?? temporal.type}>(${temporal.predicate}, ${temporal.message})`;
 }
 
 function shouldCoerceString(schema: SchemaObject) {
@@ -934,11 +938,17 @@ export function addSharedDeclarationsWhenUsed(file: SourceFile) {
 			.map((identifier) => identifier.getText()),
 	);
 
-	const functions = helpers
-		.filter(([, name]) => names.has(name))
-		.map(([source, name]) => emittedFunction(source, name));
+	const used = helpers.filter(([, name]) => names.has(name));
 
-	file.insertFunctions(file.getImportDeclarations().length, functions);
+	file.insertFunctions(
+		file.getImportDeclarations().length,
+		used.map(([source, name]) => emittedFunction(source, name)),
+	);
+
+	file.insertVariableStatements(
+		file.getImportDeclarations().length,
+		used.flatMap(([source, name]) => emittedDependencies(source, name)),
+	);
 
 	if (!names.has(jsonValueSchema)) {
 		return;

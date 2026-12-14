@@ -1,9 +1,9 @@
 {
-	"#generator": "f24d2e4498634a99d15b317798666cbb",
+	"#generator": "46ac9a0f85e7eb8111534388c0f11209",
 	"commands.ts": "6d33f12a5d6f971c18221852acb08ce5",
 	"types.ts": "980193519dcb92b32c2d8202cfd1631f",
 	"main.ts": "87885d49421a68208e20f9465006e27c",
-	"valibot.ts": "84d1f8ae34612f7a93fc832659ee0380",
+	"valibot.ts": "110bc5ddc35c73a7be370bacc807cf40",
 	"hono.ts": "7ce09d500f37f7fb1acfd53e6507c15b",
 	"commands-validated.ts": "b29844b5583a833c68a6d095ca740eae",
 	"enums.ts": "c75761148359af7757241edce5c54069"

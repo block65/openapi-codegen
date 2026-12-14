@@ -1,5 +1,12 @@
 import path from "node:path";
-import { type Node, Project, StructureKind, ts } from "ts-morph";
+import {
+	type Node,
+	Project,
+	StructureKind,
+	SyntaxKind,
+	ts,
+	type VariableStatement,
+} from "ts-morph";
 
 const project = new Project({
 	skipAddingFilesFromTsConfig: true,
@@ -43,6 +50,26 @@ export function emittedFunction(file: string, name: string) {
 	};
 }
 
+// Lists the variables in `lib/emitted` that a function there refers to, unexported
+export function emittedDependencies(file: string, name: string) {
+	const source = emittedFile(file);
+	const referenced = new Set(
+		source
+			.getFunctionOrThrow(name)
+			.getDescendantsOfKind(SyntaxKind.Identifier)
+			.map((identifier) => identifier.getText()),
+	);
+
+	return source
+		.getVariableStatements()
+		.filter((statement) =>
+			statement
+				.getDeclarations()
+				.some((declaration) => referenced.has(declaration.getName())),
+		)
+		.map((statement) => variableStructure(statement));
+}
+
 // A type alias from `lib/emitted`, unexported, for a generated file to declare
 export function emittedTypeAlias(file: string, name: string) {
 	const declaration = emittedFile(file).getTypeAliasOrThrow(name);
@@ -56,7 +83,10 @@ export function emittedTypeAlias(file: string, name: string) {
 
 // A variable from `lib/emitted`, unexported, for a generated file to declare
 export function emittedVariable(file: string, name: string) {
-	const statement = emittedFile(file).getVariableStatementOrThrow(name);
+	return variableStructure(emittedFile(file).getVariableStatementOrThrow(name));
+}
+
+function variableStructure(statement: VariableStatement) {
 	const structure = statement.getStructure();
 
 	return {
