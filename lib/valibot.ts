@@ -153,8 +153,12 @@ function minMaxProperties(schema: SchemaObject) {
 
 const noTrimFormats = new Set(["uuid", "byte", "binary", "password"]);
 
-// Runs the format's regex in `v.custom` to type the output, or alone when a type hint names it
-function temporalConstraint(
+// Rejects a day its month lacks, as the regex admits any day from 01 to 31
+const dayInMonth =
+	"Number(input.slice(8, 10)) <= Temporal.PlainYearMonth.from(input.slice(0, 7)).daysInMonth";
+
+// Runs the format's checks in `v.custom` to type the output, or alone when a type hint names it
+function temporalConstraints(
 	format: string | undefined,
 	typeName: string | undefined,
 	hinted: boolean,
@@ -162,14 +166,31 @@ function temporalConstraint(
 	const temporal = temporalFormat(format);
 
 	if (!temporal) {
-		return;
+		return [];
 	}
 
 	if (hinted) {
-		return vcall("regex", temporal.regex, temporal.message);
+		const regex = vcall("regex", temporal.regex, temporal.message);
+
+		// valibot runs the check after a failed regex too, and the regex
+		// already reports that value
+		return temporal.calendar
+			? [
+					regex,
+					vcall(
+						"check",
+						`(input) => !${temporal.regex}.test(input) || ${dayInMonth}`,
+						temporal.message,
+					),
+				]
+			: [regex];
 	}
 
-	return `v.custom<${typeName ?? temporal.type}>((input) => typeof input === "string" && ${temporal.regex}.test(input), ${temporal.message})`;
+	const calendar = temporal.calendar ? ` && ${dayInMonth}` : "";
+
+	return [
+		`v.custom<${typeName ?? temporal.type}>((input) => typeof input === "string" && ${temporal.regex}.test(input)${calendar}, ${temporal.message})`,
+	];
 }
 
 function shouldCoerceString(schema: SchemaObject) {
@@ -470,7 +491,7 @@ function stringValidator(
 			shouldTrim ? vcall("trim") : undefined,
 			schema.format === "email" ? vcall("email") : undefined,
 			schema.format === "uuid" ? vcall("uuid") : undefined,
-			temporalConstraint(
+			...temporalConstraints(
 				schema.format,
 				temporalTypeName,
 				typescriptHintSchema !== undefined,
