@@ -19,6 +19,18 @@ const jsonValueSchema: v.GenericSchema<JsonValue> = v.lazy(() =>
 		v.array(jsonValueSchema),
 	]),
 );
+
+function isDateTime(input: unknown) {
+	return (
+		typeof input === "string" &&
+		/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])[Tt ]([01]\d|2[0-3]):[0-5]\d:([0-5]\d|60)(\.\d+)?([Zz]|[+-]([01]\d|2[0-3]):[0-5]\d)$/u.test(
+			input,
+		) &&
+		Number(input.slice(8, 10)) <=
+			Temporal.PlainYearMonth.from(input.slice(0, 7)).daysInMonth
+	);
+}
+
 /**
  * An open port on a container
  * @example {
@@ -1547,14 +1559,7 @@ export const inputHealthSchema = v.nullable(
 							v.pipe(
 								v.string(),
 								v.custom<`${number}-${number}-${number}${"T" | "t" | " "}${number}:${number}:${number}${string}`>(
-									(input) =>
-										typeof input === "string" &&
-										/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])[Tt ]([01]\d|2[0-3]):[0-5]\d:([0-5]\d|60)(\.\d+)?([Zz]|[+-]([01]\d|2[0-3]):[0-5]\d)$/u.test(
-											input,
-										) &&
-										Number(input.slice(8, 10)) <=
-											Temporal.PlainYearMonth.from(input.slice(0, 7))
-												.daysInMonth,
+									isDateTime,
 									"date-time",
 								),
 							),
@@ -1616,14 +1621,7 @@ export const healthSchema = v.nullable(
 								v.string(),
 								v.trim(),
 								v.custom<`${number}-${number}-${number}${"T" | "t" | " "}${number}:${number}:${number}${string}`>(
-									(input) =>
-										typeof input === "string" &&
-										/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])[Tt ]([01]\d|2[0-3]):[0-5]\d:([0-5]\d|60)(\.\d+)?([Zz]|[+-]([01]\d|2[0-3]):[0-5]\d)$/u.test(
-											input,
-										) &&
-										Number(input.slice(8, 10)) <=
-											Temporal.PlainYearMonth.from(input.slice(0, 7))
-												.daysInMonth,
+									isDateTime,
 									"date-time",
 								),
 							),
@@ -1666,13 +1664,7 @@ export const inputHealthcheckResultSchema = v.nullable(
 			v.pipe(
 				v.string(),
 				v.custom<`${number}-${number}-${number}${"T" | "t" | " "}${number}:${number}:${number}${string}`>(
-					(input) =>
-						typeof input === "string" &&
-						/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])[Tt ]([01]\d|2[0-3]):[0-5]\d:([0-5]\d|60)(\.\d+)?([Zz]|[+-]([01]\d|2[0-3]):[0-5]\d)$/u.test(
-							input,
-						) &&
-						Number(input.slice(8, 10)) <=
-							Temporal.PlainYearMonth.from(input.slice(0, 7)).daysInMonth,
+					isDateTime,
 					"date-time",
 				),
 			),
@@ -1708,13 +1700,7 @@ export const healthcheckResultSchema = v.nullable(
 				v.string(),
 				v.trim(),
 				v.custom<`${number}-${number}-${number}${"T" | "t" | " "}${number}:${number}:${number}${string}`>(
-					(input) =>
-						typeof input === "string" &&
-						/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])[Tt ]([01]\d|2[0-3]):[0-5]\d:([0-5]\d|60)(\.\d+)?([Zz]|[+-]([01]\d|2[0-3]):[0-5]\d)$/u.test(
-							input,
-						) &&
-						Number(input.slice(8, 10)) <=
-							Temporal.PlainYearMonth.from(input.slice(0, 7)).daysInMonth,
+					isDateTime,
 					"date-time",
 				),
 			),
@@ -21107,14 +21093,7 @@ export const inputContainerStateSchema = v.nullable(
 										v.pipe(
 											v.string(),
 											v.custom<`${number}-${number}-${number}${"T" | "t" | " "}${number}:${number}:${number}${string}`>(
-												(input) =>
-													typeof input === "string" &&
-													/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])[Tt ]([01]\d|2[0-3]):[0-5]\d:([0-5]\d|60)(\.\d+)?([Zz]|[+-]([01]\d|2[0-3]):[0-5]\d)$/u.test(
-														input,
-													) &&
-													Number(input.slice(8, 10)) <=
-														Temporal.PlainYearMonth.from(input.slice(0, 7))
-															.daysInMonth,
+												isDateTime,
 												"date-time",
 											),
 										),
@@ -21247,14 +21226,7 @@ export const containerStateSchema = v.nullable(
 											v.string(),
 											v.trim(),
 											v.custom<`${number}-${number}-${number}${"T" | "t" | " "}${number}:${number}:${number}${string}`>(
-												(input) =>
-													typeof input === "string" &&
-													/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])[Tt ]([01]\d|2[0-3]):[0-5]\d:([0-5]\d|60)(\.\d+)?([Zz]|[+-]([01]\d|2[0-3]):[0-5]\d)$/u.test(
-														input,
-													) &&
-													Number(input.slice(8, 10)) <=
-														Temporal.PlainYearMonth.from(input.slice(0, 7))
-															.daysInMonth,
+												isDateTime,
 												"date-time",
 											),
 										),
@@ -28634,14 +28606,7 @@ export const inputContainerInspectCommandResponseSchema = v.looseObject({
 												v.pipe(
 													v.string(),
 													v.custom<`${number}-${number}-${number}${"T" | "t" | " "}${number}:${number}:${number}${string}`>(
-														(input) =>
-															typeof input === "string" &&
-															/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])[Tt ]([01]\d|2[0-3]):[0-5]\d:([0-5]\d|60)(\.\d+)?([Zz]|[+-]([01]\d|2[0-3]):[0-5]\d)$/u.test(
-																input,
-															) &&
-															Number(input.slice(8, 10)) <=
-																Temporal.PlainYearMonth.from(input.slice(0, 7))
-																	.daysInMonth,
+														isDateTime,
 														"date-time",
 													),
 												),
@@ -30063,14 +30028,7 @@ export const containerInspectCommandResponseSchema = v.looseObject({
 													v.string(),
 													v.trim(),
 													v.custom<`${number}-${number}-${number}${"T" | "t" | " "}${number}:${number}:${number}${string}`>(
-														(input) =>
-															typeof input === "string" &&
-															/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])[Tt ]([01]\d|2[0-3]):[0-5]\d:([0-5]\d|60)(\.\d+)?([Zz]|[+-]([01]\d|2[0-3]):[0-5]\d)$/u.test(
-																input,
-															) &&
-															Number(input.slice(8, 10)) <=
-																Temporal.PlainYearMonth.from(input.slice(0, 7))
-																	.daysInMonth,
+														isDateTime,
 														"date-time",
 													),
 												),

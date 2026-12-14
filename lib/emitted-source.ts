@@ -1,5 +1,5 @@
 import path from "node:path";
-import { type Node, Project, StructureKind, SyntaxKind, ts } from "ts-morph";
+import { type Node, Project, StructureKind, ts } from "ts-morph";
 
 const project = new Project({
 	skipAddingFilesFromTsConfig: true,
@@ -68,31 +68,4 @@ export function emittedVariable(file: string, name: string) {
 			}),
 		),
 	};
-}
-
-/**
- * A function from `lib/emitted` with one return statement, as an arrow
- * function for a generated call to take, with its parameter types removed
- */
-export function emittedArrow(file: string, name: string) {
-	const declaration = emittedFile(file).getFunctionOrThrow(name);
-	const [statement, ...rest] = declaration.getStatements();
-
-	if (!statement?.isKind(SyntaxKind.ReturnStatement) || rest.length > 0) {
-		throw new Error(`${name} must be a single return statement`);
-	}
-
-	const parameters = declaration
-		.getParameters()
-		.map((parameter) => parameter.getName())
-		.join(", ");
-
-	let returned = statement.getExpressionOrThrow();
-
-	// the parentheses that hold a multi-line return are not part of the value
-	while (returned.isKind(SyntaxKind.ParenthesizedExpression)) {
-		returned = returned.getExpression();
-	}
-
-	return `(${parameters}) => ${print(returned)}`;
 }

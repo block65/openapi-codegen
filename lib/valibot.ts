@@ -13,7 +13,7 @@ import {
 import type { Primitive } from "type-fest";
 import type * as v from "valibot";
 import { openChunk } from "./chunks.ts";
-import { emittedArrow, emittedVariable } from "./emitted-source.ts";
+import { emittedFunction, emittedVariable } from "./emitted-source.ts";
 import { schemaRef } from "./refs.ts";
 import { temporalFormat } from "./temporal.ts";
 import {
@@ -367,9 +367,7 @@ function extensionHintSchema(schema: SchemaObject) {
 			? schema["x-typescript-hint"]
 			: undefined;
 
-	return typescriptHint
-		? `v.custom<${typescriptHint}>(${emittedArrow("valibot.ts", "isAnyValue")})`
-		: undefined;
+	return typescriptHint ? `v.custom<${typescriptHint}>(isAnyValue)` : undefined;
 }
 
 function enumValidator(values: unknown[], isNullable: boolean) {
@@ -916,16 +914,33 @@ function schemaObjectToValidator(
 	return schema.type === "null" ? vcall("null") : vcall("unknown");
 }
 
-/**
- * Declares the JSON value schema once a validator refers to it, after the
- * imports, and leaves a module that needs none without it
- */
-export function addJsonValueSchemaWhenUsed(file: SourceFile) {
-	const used = file
-		.getDescendantsOfKind(SyntaxKind.Identifier)
-		.some((identifier) => identifier.getText() === jsonValueSchema);
+// Functions a validator may call, each declared only in a module that calls it
+const helpers = [
+	["valibot.ts", "isAnyValue"],
+	["temporal.ts", "isDate"],
+	["temporal.ts", "isTime"],
+	["temporal.ts", "isDateTime"],
+	["temporal.ts", "isDuration"],
+] as const;
 
-	if (!used) {
+/**
+ * Declares the JSON value schema and each helper function that a validator
+ * refers to, after the imports, and leaves out the rest
+ */
+export function addSharedDeclarationsWhenUsed(file: SourceFile) {
+	const names = new Set(
+		file
+			.getDescendantsOfKind(SyntaxKind.Identifier)
+			.map((identifier) => identifier.getText()),
+	);
+
+	const functions = helpers
+		.filter(([, name]) => names.has(name))
+		.map(([source, name]) => emittedFunction(source, name));
+
+	file.insertFunctions(file.getImportDeclarations().length, functions);
+
+	if (!names.has(jsonValueSchema)) {
 		return;
 	}
 

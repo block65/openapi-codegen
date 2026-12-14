@@ -52,7 +52,7 @@ import {
 	importNamedTypes,
 	type ValidatorEntry,
 	registerValidatorFromSchema,
-	addJsonValueSchemaWhenUsed,
+	addSharedDeclarationsWhenUsed,
 } from "./valibot.ts";
 
 export type CodegenOptions = {
@@ -2345,7 +2345,7 @@ export async function processOpenApiDocument(
 		files.typesFile,
 		siblingModuleSpecifier(files.typesFile),
 	);
-	addJsonValueSchemaWhenUsed(files.valibotFile);
+	addSharedDeclarationsWhenUsed(files.valibotFile);
 	files.valibotFile.fixUnusedIdentifiers();
 
 	const honoFile = emitHonoModule(
