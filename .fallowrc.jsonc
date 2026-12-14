@@ -1,7 +1,10 @@
 {
 	"extends": ["npm:@block65/shared-config/fallow.jsonc"],
 
-	"entry": ["bin/index.ts", "oxfmt.config.ts", "oxlint.config.ts"],
+	"entry": ["oxfmt.config.ts", "oxlint.config.ts"],
+
+	// `preversion` runs the system `just`
+	"ignoreBinaries": ["just"],
 
 	// the Makefile runs its CLI to turn the openai document into JSON
 	"ignoreDependencies": ["js-yaml"]

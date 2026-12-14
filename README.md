@@ -18,17 +18,18 @@ run.
 
 | package                    | version   | needed by                            |
 | -------------------------- | --------- | ------------------------------------ |
-| `@block65/rest-client`     | `^14.2.0` | `commands.ts`, `main.ts`, `hono.ts`  |
-| `type-fest`                | `^5.10.0` | `commands.ts`, `main.ts`, `types.ts` |
-| `valibot`                  | `^1.5.0`  | `valibot.ts`                         |
-| `hono`                     | `^4.13.8` | `hono.ts`                            |
-| `@hono/standard-validator` | `^0.4.0`  | `hono.ts`                            |
+| `@block65/rest-client`     | `^16.0.2` | `commands.ts`, `main.ts`, `hono.ts`  |
+| `type-fest`                | `^6.0.3`  | `commands.ts`, `main.ts`, `types.ts` |
+| `valibot`                  | `^1.6.0`  | `valibot.ts`                         |
+| `hono`                     | `^5.0.2`  | `hono.ts`                            |
+| `@hono/standard-validator` | `^0.4.1`  | `hono.ts`                            |
 
 `commands-validated.ts` and `enums.ts` import nothing external.
 
 A client that never serves requests can skip `hono` and
 `@hono/standard-validator` by leaving `hono.ts` out of its build. A client that
-never validates responses can skip `valibot` the same way.
+never validates responses can also skip `valibot` by leaving out `valibot.ts` and
+`commands-validated.ts`, which imports it.
 
 ## TypeScript settings for generated code
 
@@ -47,7 +48,7 @@ nothing, so these encodings reach the schema in a shape the schema rejects:
 | `?tags=cat`   | `"cat"`                  | an array            |
 | `?tags=a,b`   | `"a,b"`                  | `["a", "b"]`        |
 | `?tags=a%20b` | `"a b"`                  | `["a", "b"]`        |
-| `?tags=a      | b`                       | `"a                 | b"` | `["a", "b"]` |
+| `?tags=a\|b`  | `"a\|b"`                 | `["a", "b"]`        |
 | `?at[gt]=1`   | key `"at[gt]"`           | `{ at: { gt: 1 } }` |
 
 A single value for a repeated-key array is the common one, and it is what a

@@ -1420,7 +1420,7 @@ function addInlineOutput(
 		type:
 			typeof outputType.type === "function"
 				? outputType.type
-				: Writers.unionType(`${outputType.type}`, "undefined"),
+				: Writers.unionType(outputType.type, "undefined"),
 		isExported: true,
 	});
 
@@ -1448,7 +1448,11 @@ function resolveSchema(refs: Refs, operationId: string, schema: SchemaNode) {
 
 // itemSchema arrived in OAS 3.2
 function canStateItemSchema(openapiVersion: string) {
-	const [major = 0, minor = 0] = openapiVersion.split(".").map(Number);
+	const [major, minor] = openapiVersion.split(".").map(Number);
+
+	if (major === undefined || minor === undefined) {
+		return false;
+	}
 
 	return major > 3 || (major === 3 && minor >= 2);
 }
@@ -1504,7 +1508,9 @@ function sequentialContent(
 			(variant !== itemSchema && (variant.oneOf || variant.anyOf))
 		) {
 			throw new Error(
-				`${operationId}: each itemSchema variant needs its own ${contentProperty ?? "content"} schema`,
+				contentProperty
+					? `${operationId}: each itemSchema variant needs its own ${contentProperty} schema`
+					: `${operationId}: each itemSchema variant needs its own content schema`,
 			);
 		}
 

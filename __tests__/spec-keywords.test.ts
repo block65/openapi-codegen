@@ -66,7 +66,7 @@ function collectCases(dialect: string) {
 
 	for (const file of suiteFiles) {
 		const { tests: groups }: { tests: SuiteGroup[] } = JSON.parse(
-			readFileSync(path.join(suiteDir, `${file}.json`), "utf8"),
+			readFileSync(path.join(suiteDir, `${file}.json`), "utf-8"),
 		);
 
 		for (const group of groups) {
