@@ -28,7 +28,8 @@ run.
 
 A client that never serves requests can skip `hono` and
 `@hono/standard-validator` by leaving `hono.ts` out of its build. A client that
-never validates responses can skip `valibot` the same way.
+never validates responses can also skip `valibot` by leaving out `valibot.ts` and
+`commands-validated.ts`, which imports it.
 
 ## TypeScript settings for generated code
 
@@ -47,7 +48,7 @@ nothing, so these encodings reach the schema in a shape the schema rejects:
 | `?tags=cat`   | `"cat"`                  | an array            |
 | `?tags=a,b`   | `"a,b"`                  | `["a", "b"]`        |
 | `?tags=a%20b` | `"a b"`                  | `["a", "b"]`        |
-| `?tags=a      | b`                       | `"a                 | b"` | `["a", "b"]` |
+| `?tags=a\|b`  | `"a\|b"`                 | `["a", "b"]`        |
 | `?at[gt]=1`   | key `"at[gt]"`           | `{ at: { gt: 1 } }` |
 
 A single value for a repeated-key array is the common one, and it is what a
