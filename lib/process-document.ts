@@ -20,6 +20,7 @@ import {
 } from "ts-morph";
 import type { Simplify } from "type-fest";
 import { openChunk, joinChunks } from "./chunks.ts";
+import { getEmittedFunction } from "./emitted-source.ts";
 import {
 	addSchemaImportsToHonoFile,
 	createHonoFile,
@@ -51,7 +52,7 @@ import {
 	importNamedTypes,
 	type ValidatorEntry,
 	registerValidatorFromSchema,
-	addJsonValueSchemaWhenUsed,
+	maybeAddSharedDeclarations,
 } from "./valibot.ts";
 
 export type CodegenOptions = {
@@ -427,7 +428,7 @@ function addModulePreambles({ commandsFile, typesFile }: OutputFiles) {
 	});
 
 	commandsFile.addFunction({
-		name: "encodePath",
+		...getEmittedFunction("commands.ts", "encodePath"),
 		docs: [
 			{
 				description: wordWrap(
@@ -441,12 +442,6 @@ function addModulePreambles({ commandsFile, typesFile }: OutputFiles) {
 				],
 			},
 		],
-		parameters: [
-			{ name: "strings", type: "TemplateStringsArray" },
-			{ name: "...values", type: "string[]" },
-		],
-		statements:
-			"return String.raw({ raw: strings }, ...values.map((value) => encodeURIComponent(value)));",
 	});
 
 	commandsFile.addImportDeclaration({
@@ -2350,7 +2345,7 @@ export async function processOpenApiDocument(
 		files.typesFile,
 		siblingModuleSpecifier(files.typesFile),
 	);
-	addJsonValueSchemaWhenUsed(files.valibotFile);
+	maybeAddSharedDeclarations(files.valibotFile);
 	files.valibotFile.fixUnusedIdentifiers();
 
 	const honoFile = emitHonoModule(

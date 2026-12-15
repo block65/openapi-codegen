@@ -14,5 +14,12 @@ export default defineConfig({
 			],
 			rules: { "block65/prefer-strict-object": "off" },
 		},
+		{
+			// `alwaysTruePlaceholderFn` returns true for every input, which a question
+			// prefix would misdescribe. The fixtures' other helpers are copies from
+			// `lib/emitted`, which stays checked
+			files: ["lib/emitted/valibot.ts", "__tests__/fixtures/*/valibot.ts"],
+			rules: { "block65/require-predicate-prefix": "off" },
+		},
 	],
 });

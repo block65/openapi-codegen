@@ -26,74 +26,77 @@ const jsonValueSchema: v.GenericSchema<JsonValue> = v.lazy(() =>
 		v.array(jsonValueSchema),
 	]),
 );
+
+type DateString = `${number}-${number}-${number}`;
+type TimeString = `${number}:${number}:${number}${string}`;
+type DateTimeString =
+	`${number}-${number}-${number}${"T" | "t" | " "}${number}:${number}:${number}${string}`;
+type DurationString = `P${string}`;
+
+const datePattern = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/u;
+const timePattern =
+	/^([01]\d|2[0-3]):[0-5]\d:([0-5]\d|60)(\.\d+)?([Zz]|[+-]([01]\d|2[0-3]):[0-5]\d)$/u;
+const dateTimePattern =
+	/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])[Tt ]([01]\d|2[0-3]):[0-5]\d:([0-5]\d|60)(\.\d+)?([Zz]|[+-]([01]\d|2[0-3]):[0-5]\d)$/u;
+const durationPattern =
+	/^P(?!$)((\d+Y)?(\d+M)?(\d+W)?(\d+D)?)(T(?=\d)(\d+H)?(\d+M)?(\d+(\.\d+)?S)?)?$/u;
+
+function alwaysTruePlaceholderFn() {
+	return true;
+}
+
+function isDate(input: unknown): input is DateString {
+	return (
+		typeof input === "string" &&
+		datePattern.test(input) &&
+		Number(input.slice(8, 10)) <=
+			Temporal.PlainYearMonth.from(input.slice(0, 7)).daysInMonth
+	);
+}
+
+function isTime(input: unknown): input is TimeString {
+	return typeof input === "string" && timePattern.test(input);
+}
+
+function isDateTime(input: unknown): input is DateTimeString {
+	return (
+		typeof input === "string" &&
+		dateTimePattern.test(input) &&
+		Number(input.slice(8, 10)) <=
+			Temporal.PlainYearMonth.from(input.slice(0, 7)).daysInMonth
+	);
+}
+
+function isDuration(input: unknown): input is DurationString {
+	return typeof input === "string" && durationPattern.test(input);
+}
+
 export const inputCalendarDateSchema = v.pipe(
 	v.string(),
-	v.custom<CalendarDate>(
-		(input) =>
-			typeof input === "string" &&
-			/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/u.test(input) &&
-			Number(input.slice(8, 10)) <=
-				Temporal.PlainYearMonth.from(input.slice(0, 7)).daysInMonth,
-		"date",
-	),
+	v.custom<CalendarDate>(isDate, "date"),
 );
 export const calendarDateSchema = v.pipe(
 	v.string(),
 	v.trim(),
-	v.custom<CalendarDate>(
-		(input) =>
-			typeof input === "string" &&
-			/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/u.test(input) &&
-			Number(input.slice(8, 10)) <=
-				Temporal.PlainYearMonth.from(input.slice(0, 7)).daysInMonth,
-		"date",
-	),
+	v.custom<CalendarDate>(isDate, "date"),
 );
 export const inputWallTimeSchema = v.pipe(
 	v.string(),
-	v.custom<WallTime>(
-		(input) =>
-			typeof input === "string" &&
-			/^([01]\d|2[0-3]):[0-5]\d:([0-5]\d|60)(\.\d+)?([Zz]|[+-]([01]\d|2[0-3]):[0-5]\d)$/u.test(
-				input,
-			),
-		"time",
-	),
+	v.custom<WallTime>(isTime, "time"),
 );
 export const wallTimeSchema = v.pipe(
 	v.string(),
 	v.trim(),
-	v.custom<WallTime>(
-		(input) =>
-			typeof input === "string" &&
-			/^([01]\d|2[0-3]):[0-5]\d:([0-5]\d|60)(\.\d+)?([Zz]|[+-]([01]\d|2[0-3]):[0-5]\d)$/u.test(
-				input,
-			),
-		"time",
-	),
+	v.custom<WallTime>(isTime, "time"),
 );
 export const inputTrialLengthSchema = v.pipe(
 	v.string(),
-	v.custom<TrialLength>(
-		(input) =>
-			typeof input === "string" &&
-			/^P(?!$)((\d+Y)?(\d+M)?(\d+W)?(\d+D)?)(T(?=\d)(\d+H)?(\d+M)?(\d+(\.\d+)?S)?)?$/u.test(
-				input,
-			),
-		"duration",
-	),
+	v.custom<TrialLength>(isDuration, "duration"),
 );
 export const trialLengthSchema = v.pipe(
 	v.string(),
 	v.trim(),
-	v.custom<TrialLength>(
-		(input) =>
-			typeof input === "string" &&
-			/^P(?!$)((\d+Y)?(\d+M)?(\d+W)?(\d+D)?)(T(?=\d)(\d+H)?(\d+M)?(\d+(\.\d+)?S)?)?$/u.test(
-				input,
-			),
-		"duration",
-	),
+	v.custom<TrialLength>(isDuration, "duration"),
 );
 export const inputPromoCodeSchema = v.pipe(
 	v.string(),
@@ -123,32 +126,26 @@ export const accountTierSchema = inputAccountTierSchema;
 export const inputEmbedUrlSchema = v.pipe(
 	v.string(),
 	v.regex(/^https:\/\/embed\.example\.com\/.+$/u),
-	v.custom<`https://embed.example.com/${string}`>(() => true),
+	v.custom<`https://embed.example.com/${string}`>(alwaysTruePlaceholderFn),
 );
 export const embedUrlSchema = inputEmbedUrlSchema;
 export const inputEmbedLinkSchema = v.strictObject({
-	url: v.pipe(
-		v.string(),
-		v.custom<EmbedUrl>(() => true),
-	),
+	url: v.pipe(v.string(), v.custom<EmbedUrl>(alwaysTruePlaceholderFn)),
 	label: v.optional(
-		v.pipe(
-			v.string(),
-			v.custom<Capitalize<string>>(() => true),
-		),
+		v.pipe(v.string(), v.custom<Capitalize<string>>(alwaysTruePlaceholderFn)),
 	),
 });
 export const embedLinkSchema = v.strictObject({
 	url: v.pipe(
 		v.string(),
 		v.trim(),
-		v.custom<EmbedUrl>(() => true),
+		v.custom<EmbedUrl>(alwaysTruePlaceholderFn),
 	),
 	label: v.exactOptional(
 		v.pipe(
 			v.string(),
 			v.trim(),
-			v.custom<Capitalize<string>>(() => true),
+			v.custom<Capitalize<string>>(alwaysTruePlaceholderFn),
 		),
 	),
 });
@@ -157,12 +154,14 @@ export const inputEventSourceSchema = v.union([
 	v.pipe(
 		v.string(),
 		v.regex(/^https:\/\/embed\.example\.com\/.+$/u),
-		v.custom<`https://embed.example.com/${string}`>(() => true),
+		v.custom<`https://embed.example.com/${string}`>(alwaysTruePlaceholderFn),
 	),
 	v.pipe(
 		v.string(),
 		v.regex(/^https:\/\/syndicated\.example\.com\/.+$/u),
-		v.custom<`https://syndicated.example.com/${string}`>(() => true),
+		v.custom<`https://syndicated.example.com/${string}`>(
+			alwaysTruePlaceholderFn,
+		),
 	),
 ]);
 export const eventSourceSchema = inputEventSourceSchema;
@@ -175,30 +174,12 @@ export const inputStripeIdSchema = v.pipe(
 export const stripeIdSchema = inputStripeIdSchema;
 export const inputDateTimeSchema = v.pipe(
 	v.string(),
-	v.custom<DateTime>(
-		(input) =>
-			typeof input === "string" &&
-			/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])[Tt ]([01]\d|2[0-3]):[0-5]\d:([0-5]\d|60)(\.\d+)?([Zz]|[+-]([01]\d|2[0-3]):[0-5]\d)$/u.test(
-				input,
-			) &&
-			Number(input.slice(8, 10)) <=
-				Temporal.PlainYearMonth.from(input.slice(0, 7)).daysInMonth,
-		"date-time",
-	),
+	v.custom<DateTime>(isDateTime, "date-time"),
 );
 export const dateTimeSchema = v.pipe(
 	v.string(),
 	v.trim(),
-	v.custom<DateTime>(
-		(input) =>
-			typeof input === "string" &&
-			/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])[Tt ]([01]\d|2[0-3]):[0-5]\d:([0-5]\d|60)(\.\d+)?([Zz]|[+-]([01]\d|2[0-3]):[0-5]\d)$/u.test(
-				input,
-			) &&
-			Number(input.slice(8, 10)) <=
-				Temporal.PlainYearMonth.from(input.slice(0, 7)).daysInMonth,
-		"date-time",
-	),
+	v.custom<DateTime>(isDateTime, "date-time"),
 );
 export const inputBillingSubscriptionStatusSchema = v.picklist([
 	"active",

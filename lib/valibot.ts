@@ -13,8 +13,15 @@ import {
 import type { Primitive } from "type-fest";
 import type * as v from "valibot";
 import { openChunk } from "./chunks.ts";
+import {
+	getEmittedFunction,
+	getEmittedVariable,
+	collectVariableDependencies,
+	getGuardedTypeName,
+	collectTypeAliasDependencies,
+} from "./emitted-source.ts";
 import { schemaRef } from "./refs.ts";
-import { temporalFormat } from "./temporal.ts";
+import { maybeGetTemporalPredicate } from "./temporal.ts";
 import {
 	type SchemaNode,
 	type SchemaObject,
@@ -153,44 +160,25 @@ function minMaxProperties(schema: SchemaObject) {
 
 const noTrimFormats = new Set(["uuid", "byte", "binary", "password"]);
 
-// Rejects a day its month lacks, as the regex admits any day from 01 to 31
-const dayInMonth =
-	"Number(input.slice(8, 10)) <= Temporal.PlainYearMonth.from(input.slice(0, 7)).daysInMonth";
-
-// Runs the format's checks in `v.custom` to type the output, or alone when a type hint names it
-function temporalConstraints(
+// Runs the format's predicate in `v.custom` to type the output, or in `v.check` under a type hint
+function maybeBuildTemporalCheck(
 	format: string | undefined,
 	typeName: string | undefined,
 	hinted: boolean,
 ) {
-	const temporal = temporalFormat(format);
+	const predicate = maybeGetTemporalPredicate(format);
 
-	if (!temporal) {
-		return [];
+	if (!predicate) {
+		return;
 	}
+
+	const message = JSON.stringify(format);
 
 	if (hinted) {
-		const regex = vcall("regex", temporal.regex, temporal.message);
-
-		// valibot runs the check after a failed regex too, and the regex
-		// already reports that value
-		return temporal.calendar
-			? [
-					regex,
-					vcall(
-						"check",
-						`(input) => !${temporal.regex}.test(input) || ${dayInMonth}`,
-						temporal.message,
-					),
-				]
-			: [regex];
+		return vcall("check", predicate.name, message);
 	}
 
-	const calendar = temporal.calendar ? ` && ${dayInMonth}` : "";
-
-	return [
-		`v.custom<${typeName ?? temporal.type}>((input) => typeof input === "string" && ${temporal.regex}.test(input)${calendar}, ${temporal.message})`,
-	];
+	return `v.custom<${typeName ?? getGuardedTypeName("temporal.ts", predicate.name)}>(${predicate.name}, ${message})`;
 }
 
 function shouldCoerceString(schema: SchemaObject) {
@@ -380,14 +368,16 @@ function writeStrictObjectEntries(
 }
 
 // Narrows the inferred output to the `x-typescript-hint` type
-function extensionHintSchema(schema: SchemaObject) {
+function maybeBuildExtensionHintSchema(schema: SchemaObject) {
 	const typescriptHint =
 		"x-typescript-hint" in schema &&
 		typeof schema["x-typescript-hint"] === "string"
 			? schema["x-typescript-hint"]
 			: undefined;
 
-	return typescriptHint ? `v.custom<${typescriptHint}>(() => true)` : undefined;
+	return typescriptHint
+		? `v.custom<${typescriptHint}>(alwaysTruePlaceholderFn)`
+		: undefined;
 }
 
 function enumValidator(values: unknown[], isNullable: boolean) {
@@ -491,7 +481,7 @@ function stringValidator(
 			shouldTrim ? vcall("trim") : undefined,
 			schema.format === "email" ? vcall("email") : undefined,
 			schema.format === "uuid" ? vcall("uuid") : undefined,
-			...temporalConstraints(
+			maybeBuildTemporalCheck(
 				schema.format,
 				temporalTypeName,
 				typescriptHintSchema !== undefined,
@@ -513,7 +503,7 @@ function stringValidator(
 type NumericBound = { value: number; exclusive: boolean };
 
 // 3.0 flags `minimum` exclusive with a boolean, 3.1 gives a number, and the tighter bound wins
-function lowerBound(schema: SchemaObject): NumericBound | undefined {
+function maybeGetLowerBound(schema: SchemaObject): NumericBound | undefined {
 	const { minimum, exclusiveMinimum } = schema;
 
 	if (
@@ -528,7 +518,7 @@ function lowerBound(schema: SchemaObject): NumericBound | undefined {
 		: { value: minimum, exclusive: exclusiveMinimum === true };
 }
 
-function upperBound(schema: SchemaObject): NumericBound | undefined {
+function maybeGetUpperBound(schema: SchemaObject): NumericBound | undefined {
 	const { maximum, exclusiveMaximum } = schema;
 
 	if (
@@ -544,8 +534,8 @@ function upperBound(schema: SchemaObject): NumericBound | undefined {
 }
 
 function boundChecks(schema: SchemaObject, literal: (value: number) => string) {
-	const lower = lowerBound(schema);
-	const upper = upperBound(schema);
+	const lower = maybeGetLowerBound(schema);
+	const upper = maybeGetUpperBound(schema);
 
 	return [
 		lower &&
@@ -557,7 +547,7 @@ function boundChecks(schema: SchemaObject, literal: (value: number) => string) {
 
 // JSON Schema converters copy this as `pattern`, and cannot see the bounds checked after it
 function integerStringCheck(schema: SchemaObject) {
-	const lower = lowerBound(schema);
+	const lower = maybeGetLowerBound(schema);
 
 	// an integer above -1 is at least 0
 	return lower && lower.value >= (lower.exclusive ? -1 : 0)
@@ -849,7 +839,7 @@ function schemaObjectToValidator(
 	mode: SchemaMode,
 ) {
 	const isNullable = schemaIsNullable(schema);
-	const typescriptHintSchema = extensionHintSchema(schema);
+	const typescriptHintSchema = maybeBuildExtensionHintSchema(schema);
 
 	// Handle const values, added in OpenAPI 3.1
 	if ("const" in schema) {
@@ -934,16 +924,46 @@ function schemaObjectToValidator(
 	return schema.type === "null" ? vcall("null") : vcall("unknown");
 }
 
-/**
- * Declares the JSON value schema once a validator refers to it, after the
- * imports, and leaves a module that needs none without it
- */
-export function addJsonValueSchemaWhenUsed(file: SourceFile) {
-	const used = file
-		.getDescendantsOfKind(SyntaxKind.Identifier)
-		.some((identifier) => identifier.getText() === jsonValueSchema);
+// Functions a validator may call, each declared only in a module that calls it
+const helpers = [
+	["valibot.ts", "alwaysTruePlaceholderFn"],
+	["temporal.ts", "isDate"],
+	["temporal.ts", "isTime"],
+	["temporal.ts", "isDateTime"],
+	["temporal.ts", "isDuration"],
+] as const;
 
-	if (!used) {
+/**
+ * Declares the JSON value schema and each helper function that a validator
+ * refers to, after the imports, and leaves out the rest
+ */
+export function maybeAddSharedDeclarations(file: SourceFile) {
+	const names = new Set(
+		file
+			.getDescendantsOfKind(SyntaxKind.Identifier)
+			.map((identifier) => identifier.getText()),
+	);
+
+	const used = helpers.filter(([, name]) => names.has(name));
+
+	file.insertFunctions(
+		file.getImportDeclarations().length,
+		used.map(([source, name]) => getEmittedFunction(source, name)),
+	);
+
+	file.insertVariableStatements(
+		file.getImportDeclarations().length,
+		used.flatMap(([source, name]) => collectVariableDependencies(source, name)),
+	);
+
+	file.insertTypeAliases(
+		file.getImportDeclarations().length,
+		used.flatMap(([source, name]) =>
+			collectTypeAliasDependencies(source, name),
+		),
+	);
+
+	if (!names.has(jsonValueSchema)) {
 		return;
 	}
 
@@ -951,16 +971,10 @@ export function addJsonValueSchemaWhenUsed(file: SourceFile) {
 
 	// A value a schema leaves open is checked as JSON, recursively, so both
 	// sides type it as JsonValue
-	file.insertVariableStatement(file.getImportDeclarations().length, {
-		declarationKind: VariableDeclarationKind.Const,
-		declarations: [
-			{
-				name: jsonValueSchema,
-				type: "v.GenericSchema<JsonValue>",
-				initializer: `v.lazy(() => v.union([v.string(), v.number(), v.boolean(), v.null(), v.record(v.string(), ${jsonValueSchema}), v.array(${jsonValueSchema})]))`,
-			},
-		],
-	});
+	file.insertVariableStatement(
+		file.getImportDeclarations().length,
+		getEmittedVariable("valibot.ts", jsonValueSchema),
+	);
 }
 
 export function createValibotFile(project: Project, outputDir: string) {
@@ -993,8 +1007,8 @@ function isTemporalAlias(schema: SchemaNode): schema is SchemaObject {
 		!schema.anyOf &&
 		!schema.allOf &&
 		!schemaIsNullable(schema) &&
-		!extensionHintSchema(schema) &&
-		temporalFormat(schema.format) !== undefined
+		typeof schema["x-typescript-hint"] !== "string" &&
+		maybeGetTemporalPredicate(schema.format) !== undefined
 	);
 }
 

@@ -1,10 +1,10 @@
 {
-	"#generator": "54cffedd226e5c680daa506831b4e964",
+	"#generator": "b170b1a150f2ab03e3ad4ecbe59d9976",
 	"commands.ts": "6d33f12a5d6f971c18221852acb08ce5",
 	"types.ts": "980193519dcb92b32c2d8202cfd1631f",
 	"main.ts": "87885d49421a68208e20f9465006e27c",
-	"valibot.ts": "ab67ed25c11d6bf22c8aed7c56cf9089",
-	"hono.ts": "27e9265b97337ddc54f8d51a2e6d19a3",
+	"valibot.ts": "2f3988d071994408611edcc70387ed89",
+	"hono.ts": "7ce09d500f37f7fb1acfd53e6507c15b",
 	"commands-validated.ts": "b29844b5583a833c68a6d095ca740eae",
 	"enums.ts": "c75761148359af7757241edce5c54069"
 }
