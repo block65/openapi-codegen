@@ -19,10 +19,14 @@ const jsonValueSchema: v.GenericSchema<JsonValue> = v.lazy(() =>
 		v.array(jsonValueSchema),
 	]),
 );
+
+type DateTimeString =
+	`${number}-${number}-${number}${"T" | "t" | " "}${number}:${number}:${number}${string}`;
+
 const dateTimePattern =
 	/^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])[Tt ]([01]\d|2[0-3]):[0-5]\d:([0-5]\d|60)(\.\d+)?([Zz]|[+-]([01]\d|2[0-3]):[0-5]\d)$/u;
 
-function isDateTime(input: unknown) {
+function isDateTime(input: unknown): input is DateTimeString {
 	return (
 		typeof input === "string" &&
 		dateTimePattern.test(input) &&
@@ -1558,10 +1562,7 @@ export const inputHealthSchema = v.nullable(
 						Start: v.optional(
 							v.pipe(
 								v.string(),
-								v.custom<`${number}-${number}-${number}${"T" | "t" | " "}${number}:${number}:${number}${string}`>(
-									isDateTime,
-									"date-time",
-								),
+								v.custom<DateTimeString>(isDateTime, "date-time"),
 							),
 						),
 						/**
@@ -1620,10 +1621,7 @@ export const healthSchema = v.nullable(
 							v.pipe(
 								v.string(),
 								v.trim(),
-								v.custom<`${number}-${number}-${number}${"T" | "t" | " "}${number}:${number}:${number}${string}`>(
-									isDateTime,
-									"date-time",
-								),
+								v.custom<DateTimeString>(isDateTime, "date-time"),
 							),
 						),
 						/**
@@ -1661,13 +1659,7 @@ export const inputHealthcheckResultSchema = v.nullable(
 		 * [RFC 3339](https://www.ietf.org/rfc/rfc3339.txt) format with nano-seconds.
 		 */
 		Start: v.optional(
-			v.pipe(
-				v.string(),
-				v.custom<`${number}-${number}-${number}${"T" | "t" | " "}${number}:${number}:${number}${string}`>(
-					isDateTime,
-					"date-time",
-				),
-			),
+			v.pipe(v.string(), v.custom<DateTimeString>(isDateTime, "date-time")),
 		),
 		/**
 		 * Date and time at which this check ended in
@@ -1699,10 +1691,7 @@ export const healthcheckResultSchema = v.nullable(
 			v.pipe(
 				v.string(),
 				v.trim(),
-				v.custom<`${number}-${number}-${number}${"T" | "t" | " "}${number}:${number}:${number}${string}`>(
-					isDateTime,
-					"date-time",
-				),
+				v.custom<DateTimeString>(isDateTime, "date-time"),
 			),
 		),
 		/**
@@ -21092,10 +21081,7 @@ export const inputContainerStateSchema = v.nullable(
 									Start: v.optional(
 										v.pipe(
 											v.string(),
-											v.custom<`${number}-${number}-${number}${"T" | "t" | " "}${number}:${number}:${number}${string}`>(
-												isDateTime,
-												"date-time",
-											),
+											v.custom<DateTimeString>(isDateTime, "date-time"),
 										),
 									),
 									/**
@@ -21225,10 +21211,7 @@ export const containerStateSchema = v.nullable(
 										v.pipe(
 											v.string(),
 											v.trim(),
-											v.custom<`${number}-${number}-${number}${"T" | "t" | " "}${number}:${number}:${number}${string}`>(
-												isDateTime,
-												"date-time",
-											),
+											v.custom<DateTimeString>(isDateTime, "date-time"),
 										),
 									),
 									/**
@@ -28605,10 +28588,7 @@ export const inputContainerInspectCommandResponseSchema = v.looseObject({
 											Start: v.optional(
 												v.pipe(
 													v.string(),
-													v.custom<`${number}-${number}-${number}${"T" | "t" | " "}${number}:${number}:${number}${string}`>(
-														isDateTime,
-														"date-time",
-													),
+													v.custom<DateTimeString>(isDateTime, "date-time"),
 												),
 											),
 											/**
@@ -30027,10 +30007,7 @@ export const containerInspectCommandResponseSchema = v.looseObject({
 												v.pipe(
 													v.string(),
 													v.trim(),
-													v.custom<`${number}-${number}-${number}${"T" | "t" | " "}${number}:${number}:${number}${string}`>(
-														isDateTime,
-														"date-time",
-													),
+													v.custom<DateTimeString>(isDateTime, "date-time"),
 												),
 											),
 											/**

@@ -17,9 +17,11 @@ import {
 	emittedFunction,
 	emittedVariable,
 	emittedDependencies,
+	emittedGuardedType,
+	emittedTypeDependencies,
 } from "./emitted-source.ts";
 import { schemaRef } from "./refs.ts";
-import { maybeFindTemporalFormat } from "./temporal.ts";
+import { maybeGetTemporalPredicate } from "./temporal.ts";
 import {
 	type SchemaNode,
 	type SchemaObject,
@@ -164,17 +166,19 @@ function temporalConstraint(
 	typeName: string | undefined,
 	hinted: boolean,
 ) {
-	const temporal = maybeFindTemporalFormat(format);
+	const predicate = maybeGetTemporalPredicate(format);
 
-	if (!temporal) {
+	if (!predicate) {
 		return;
 	}
 
+	const message = JSON.stringify(format);
+
 	if (hinted) {
-		return vcall("check", temporal.predicate, temporal.message);
+		return vcall("check", predicate.name, message);
 	}
 
-	return `v.custom<${typeName ?? temporal.type}>(${temporal.predicate}, ${temporal.message})`;
+	return `v.custom<${typeName ?? emittedGuardedType("temporal.ts", predicate.name)}>(${predicate.name}, ${message})`;
 }
 
 function shouldCoerceString(schema: SchemaObject) {
@@ -954,6 +958,11 @@ export function maybeAddSharedDeclarations(file: SourceFile) {
 		used.flatMap(([source, name]) => emittedDependencies(source, name)),
 	);
 
+	file.insertTypeAliases(
+		file.getImportDeclarations().length,
+		used.flatMap(([source, name]) => emittedTypeDependencies(source, name)),
+	);
+
 	if (!names.has(jsonValueSchema)) {
 		return;
 	}
@@ -998,8 +1007,8 @@ function isTemporalAlias(schema: SchemaNode): schema is SchemaObject {
 		!schema.anyOf &&
 		!schema.allOf &&
 		!schemaIsNullable(schema) &&
-		!maybeBuildExtensionHintSchema(schema) &&
-		maybeFindTemporalFormat(schema.format) !== undefined
+		typeof schema["x-typescript-hint"] !== "string" &&
+		maybeGetTemporalPredicate(schema.format) !== undefined
 	);
 }
 

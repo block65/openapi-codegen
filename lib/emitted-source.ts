@@ -1,6 +1,6 @@
 import path from "node:path";
 import {
-	type Node,
+	Node,
 	Project,
 	StructureKind,
 	SyntaxKind,
@@ -50,17 +50,21 @@ export function emittedFunction(file: string, name: string) {
 	};
 }
 
-// Lists the variables in `lib/emitted` that a function there refers to, unexported
-export function emittedDependencies(file: string, name: string) {
-	const source = emittedFile(file);
-	const referenced = new Set(
-		source
+// Collects the names a function in `lib/emitted` refers to
+function referencedNames(file: string, name: string) {
+	return new Set(
+		emittedFile(file)
 			.getFunctionOrThrow(name)
 			.getDescendantsOfKind(SyntaxKind.Identifier)
 			.map((identifier) => identifier.getText()),
 	);
+}
 
-	return source
+// Lists the variables in `lib/emitted` that a function there refers to, unexported
+export function emittedDependencies(file: string, name: string) {
+	const referenced = referencedNames(file, name);
+
+	return emittedFile(file)
 		.getVariableStatements()
 		.filter((statement) =>
 			statement
@@ -68,6 +72,29 @@ export function emittedDependencies(file: string, name: string) {
 				.some((declaration) => referenced.has(declaration.getName())),
 		)
 		.map((statement) => variableStructure(statement));
+}
+
+// Lists the type aliases in `lib/emitted` that a function there refers to, unexported
+export function emittedTypeDependencies(file: string, name: string) {
+	const referenced = referencedNames(file, name);
+
+	return emittedFile(file)
+		.getTypeAliases()
+		.filter((alias) => referenced.has(alias.getName()))
+		.map((alias) => emittedTypeAlias(file, alias.getName()));
+}
+
+// Names the type that a type guard in `lib/emitted` narrows its input to
+export function emittedGuardedType(file: string, name: string) {
+	const returnType = emittedFile(file)
+		.getFunctionOrThrow(name)
+		.getReturnTypeNodeOrThrow();
+
+	if (!Node.isTypePredicate(returnType)) {
+		throw new Error(`${name} must be a type guard`);
+	}
+
+	return returnType.getTypeNodeOrThrow().getText();
 }
 
 // A type alias from `lib/emitted`, unexported, for a generated file to declare

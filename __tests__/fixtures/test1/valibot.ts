@@ -26,6 +26,13 @@ const jsonValueSchema: v.GenericSchema<JsonValue> = v.lazy(() =>
 		v.array(jsonValueSchema),
 	]),
 );
+
+type DateString = `${number}-${number}-${number}`;
+type TimeString = `${number}:${number}:${number}${string}`;
+type DateTimeString =
+	`${number}-${number}-${number}${"T" | "t" | " "}${number}:${number}:${number}${string}`;
+type DurationString = `P${string}`;
+
 const datePattern = /^\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\d|3[01])$/u;
 const timePattern =
 	/^([01]\d|2[0-3]):[0-5]\d:([0-5]\d|60)(\.\d+)?([Zz]|[+-]([01]\d|2[0-3]):[0-5]\d)$/u;
@@ -38,7 +45,7 @@ function isAnyValue() {
 	return true;
 }
 
-function isDate(input: unknown) {
+function isDate(input: unknown): input is DateString {
 	return (
 		typeof input === "string" &&
 		datePattern.test(input) &&
@@ -47,11 +54,11 @@ function isDate(input: unknown) {
 	);
 }
 
-function isTime(input: unknown) {
+function isTime(input: unknown): input is TimeString {
 	return typeof input === "string" && timePattern.test(input);
 }
 
-function isDateTime(input: unknown) {
+function isDateTime(input: unknown): input is DateTimeString {
 	return (
 		typeof input === "string" &&
 		dateTimePattern.test(input) &&
@@ -60,7 +67,7 @@ function isDateTime(input: unknown) {
 	);
 }
 
-function isDuration(input: unknown) {
+function isDuration(input: unknown): input is DurationString {
 	return typeof input === "string" && durationPattern.test(input);
 }
 

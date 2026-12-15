@@ -4,13 +4,15 @@ exports[`a temporal schema names its alias, inlines a property's literal, and de
 "import * as v from "valibot";
 import type { Timestamp } from "./types.ts";
 
+type DateTimeString = \`\${number}-\${number}-\${number}\${"T" | "t" | " "}\${number}:\${number}:\${number}\${string}\`;
+
 const dateTimePattern = /^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])[Tt ]([01]\\d|2[0-3]):[0-5]\\d:([0-5]\\d|60)(\\.\\d+)?([Zz]|[+-]([01]\\d|2[0-3]):[0-5]\\d)$/u;
 
 function isAnyValue() {
     return true;
 }
 
-function isDateTime(input: unknown) {
+function isDateTime(input: unknown): input is DateTimeString {
     return (typeof input === "string" &&
         dateTimePattern.test(input) &&
         Number(input.slice(8, 10)) <=
@@ -21,14 +23,14 @@ export const inputTimestampSchema = v.pipe(v.string(), v.custom<Timestamp>(isDat
 export const timestampSchema = v.pipe(v.string(), v.trim(), v.custom<Timestamp>(isDateTime, "date-time"));
 export const inputWindowSchema = v.strictObject(
     {
-        "opensAt": v.pipe(v.string(), v.custom<\`\${number}-\${number}-\${number}\${"T" | "t" | " "}\${number}:\${number}:\${number}\${string}\`>(isDateTime, "date-time"))
+        "opensAt": v.pipe(v.string(), v.custom<DateTimeString>(isDateTime, "date-time"))
         ,
         "closesAt": v.optional(v.pipe(v.string(), v.check(isDateTime, "date-time"), v.custom<Timestamp>(isAnyValue)))
         ,
     });
 export const windowSchema = v.strictObject(
     {
-        "opensAt": v.pipe(v.string(), v.trim(), v.custom<\`\${number}-\${number}-\${number}\${"T" | "t" | " "}\${number}:\${number}:\${number}\${string}\`>(isDateTime, "date-time"))
+        "opensAt": v.pipe(v.string(), v.trim(), v.custom<DateTimeString>(isDateTime, "date-time"))
         ,
         "closesAt": v.exactOptional(v.pipe(v.string(), v.trim(), v.check(isDateTime, "date-time"), v.custom<Timestamp>(isAnyValue)))
         ,

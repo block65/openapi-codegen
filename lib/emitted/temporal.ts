@@ -13,7 +13,17 @@ const dateTimePattern =
 const durationPattern =
 	/^P(?!$)((\d+Y)?(\d+M)?(\d+W)?(\d+D)?)(T(?=\d)(\d+H)?(\d+M)?(\d+(\.\d+)?S)?)?$/u;
 
-export function isDate(input: unknown) {
+// Each type is the template literal that every string its guard accepts satisfies
+export type DateString = `${number}-${number}-${number}`;
+
+export type TimeString = `${number}:${number}:${number}${string}`;
+
+export type DateTimeString =
+	`${number}-${number}-${number}${"T" | "t" | " "}${number}:${number}:${number}${string}`;
+
+export type DurationString = `P${string}`;
+
+export function isDate(input: unknown): input is DateString {
 	return (
 		typeof input === "string" &&
 		datePattern.test(input) &&
@@ -22,11 +32,11 @@ export function isDate(input: unknown) {
 	);
 }
 
-export function isTime(input: unknown) {
+export function isTime(input: unknown): input is TimeString {
 	return typeof input === "string" && timePattern.test(input);
 }
 
-export function isDateTime(input: unknown) {
+export function isDateTime(input: unknown): input is DateTimeString {
 	return (
 		typeof input === "string" &&
 		dateTimePattern.test(input) &&
@@ -35,6 +45,6 @@ export function isDateTime(input: unknown) {
 	);
 }
 
-export function isDuration(input: unknown) {
+export function isDuration(input: unknown): input is DurationString {
 	return typeof input === "string" && durationPattern.test(input);
 }
