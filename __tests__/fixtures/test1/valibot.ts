@@ -41,7 +41,7 @@ const dateTimePattern =
 const durationPattern =
 	/^P(?!$)((\d+Y)?(\d+M)?(\d+W)?(\d+D)?)(T(?=\d)(\d+H)?(\d+M)?(\d+(\.\d+)?S)?)?$/u;
 
-function shouldTrustTypeHint() {
+function alwaysTruePlaceholderFn() {
 	return true;
 }
 
@@ -126,22 +126,26 @@ export const accountTierSchema = inputAccountTierSchema;
 export const inputEmbedUrlSchema = v.pipe(
 	v.string(),
 	v.regex(/^https:\/\/embed\.example\.com\/.+$/u),
-	v.custom<`https://embed.example.com/${string}`>(shouldTrustTypeHint),
+	v.custom<`https://embed.example.com/${string}`>(alwaysTruePlaceholderFn),
 );
 export const embedUrlSchema = inputEmbedUrlSchema;
 export const inputEmbedLinkSchema = v.strictObject({
-	url: v.pipe(v.string(), v.custom<EmbedUrl>(shouldTrustTypeHint)),
+	url: v.pipe(v.string(), v.custom<EmbedUrl>(alwaysTruePlaceholderFn)),
 	label: v.optional(
-		v.pipe(v.string(), v.custom<Capitalize<string>>(shouldTrustTypeHint)),
+		v.pipe(v.string(), v.custom<Capitalize<string>>(alwaysTruePlaceholderFn)),
 	),
 });
 export const embedLinkSchema = v.strictObject({
-	url: v.pipe(v.string(), v.trim(), v.custom<EmbedUrl>(shouldTrustTypeHint)),
+	url: v.pipe(
+		v.string(),
+		v.trim(),
+		v.custom<EmbedUrl>(alwaysTruePlaceholderFn),
+	),
 	label: v.exactOptional(
 		v.pipe(
 			v.string(),
 			v.trim(),
-			v.custom<Capitalize<string>>(shouldTrustTypeHint),
+			v.custom<Capitalize<string>>(alwaysTruePlaceholderFn),
 		),
 	),
 });
@@ -150,12 +154,14 @@ export const inputEventSourceSchema = v.union([
 	v.pipe(
 		v.string(),
 		v.regex(/^https:\/\/embed\.example\.com\/.+$/u),
-		v.custom<`https://embed.example.com/${string}`>(shouldTrustTypeHint),
+		v.custom<`https://embed.example.com/${string}`>(alwaysTruePlaceholderFn),
 	),
 	v.pipe(
 		v.string(),
 		v.regex(/^https:\/\/syndicated\.example\.com\/.+$/u),
-		v.custom<`https://syndicated.example.com/${string}`>(shouldTrustTypeHint),
+		v.custom<`https://syndicated.example.com/${string}`>(
+			alwaysTruePlaceholderFn,
+		),
 	),
 ]);
 export const eventSourceSchema = inputEventSourceSchema;

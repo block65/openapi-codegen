@@ -376,7 +376,7 @@ function maybeBuildExtensionHintSchema(schema: SchemaObject) {
 			: undefined;
 
 	return typescriptHint
-		? `v.custom<${typescriptHint}>(shouldTrustTypeHint)`
+		? `v.custom<${typescriptHint}>(alwaysTruePlaceholderFn)`
 		: undefined;
 }
 
@@ -926,7 +926,7 @@ function schemaObjectToValidator(
 
 // Functions a validator may call, each declared only in a module that calls it
 const helpers = [
-	["valibot.ts", "shouldTrustTypeHint"],
+	["valibot.ts", "alwaysTruePlaceholderFn"],
 	["temporal.ts", "isDate"],
 	["temporal.ts", "isTime"],
 	["temporal.ts", "isDateTime"],

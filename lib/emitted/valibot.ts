@@ -13,6 +13,6 @@ export const jsonValueSchema: v.GenericSchema<JsonValue> = v.lazy(() =>
 );
 
 // An `x-typescript-hint` is a type only, so its `v.custom` check passes every value
-export function shouldTrustTypeHint() {
+export function alwaysTruePlaceholderFn() {
 	return true;
 }
