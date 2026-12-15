@@ -931,7 +931,7 @@ const helpers = [
  * Declares the JSON value schema and each helper function that a validator
  * refers to, after the imports, and leaves out the rest
  */
-export function addSharedDeclarationsWhenUsed(file: SourceFile) {
+export function maybeAddSharedDeclarations(file: SourceFile) {
 	const names = new Set(
 		file
 			.getDescendantsOfKind(SyntaxKind.Identifier)
