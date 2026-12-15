@@ -41,7 +41,7 @@ const dateTimePattern =
 const durationPattern =
 	/^P(?!$)((\d+Y)?(\d+M)?(\d+W)?(\d+D)?)(T(?=\d)(\d+H)?(\d+M)?(\d+(\.\d+)?S)?)?$/u;
 
-function isAnyValue() {
+function shouldTrustTypeHint() {
 	return true;
 }
 
@@ -126,19 +126,23 @@ export const accountTierSchema = inputAccountTierSchema;
 export const inputEmbedUrlSchema = v.pipe(
 	v.string(),
 	v.regex(/^https:\/\/embed\.example\.com\/.+$/u),
-	v.custom<`https://embed.example.com/${string}`>(isAnyValue),
+	v.custom<`https://embed.example.com/${string}`>(shouldTrustTypeHint),
 );
 export const embedUrlSchema = inputEmbedUrlSchema;
 export const inputEmbedLinkSchema = v.strictObject({
-	url: v.pipe(v.string(), v.custom<EmbedUrl>(isAnyValue)),
+	url: v.pipe(v.string(), v.custom<EmbedUrl>(shouldTrustTypeHint)),
 	label: v.optional(
-		v.pipe(v.string(), v.custom<Capitalize<string>>(isAnyValue)),
+		v.pipe(v.string(), v.custom<Capitalize<string>>(shouldTrustTypeHint)),
 	),
 });
 export const embedLinkSchema = v.strictObject({
-	url: v.pipe(v.string(), v.trim(), v.custom<EmbedUrl>(isAnyValue)),
+	url: v.pipe(v.string(), v.trim(), v.custom<EmbedUrl>(shouldTrustTypeHint)),
 	label: v.exactOptional(
-		v.pipe(v.string(), v.trim(), v.custom<Capitalize<string>>(isAnyValue)),
+		v.pipe(
+			v.string(),
+			v.trim(),
+			v.custom<Capitalize<string>>(shouldTrustTypeHint),
+		),
 	),
 });
 export const inputEventSourceSchema = v.union([
@@ -146,12 +150,12 @@ export const inputEventSourceSchema = v.union([
 	v.pipe(
 		v.string(),
 		v.regex(/^https:\/\/embed\.example\.com\/.+$/u),
-		v.custom<`https://embed.example.com/${string}`>(isAnyValue),
+		v.custom<`https://embed.example.com/${string}`>(shouldTrustTypeHint),
 	),
 	v.pipe(
 		v.string(),
 		v.regex(/^https:\/\/syndicated\.example\.com\/.+$/u),
-		v.custom<`https://syndicated.example.com/${string}`>(isAnyValue),
+		v.custom<`https://syndicated.example.com/${string}`>(shouldTrustTypeHint),
 	),
 ]);
 export const eventSourceSchema = inputEventSourceSchema;

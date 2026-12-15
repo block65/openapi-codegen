@@ -375,7 +375,9 @@ function maybeBuildExtensionHintSchema(schema: SchemaObject) {
 			? schema["x-typescript-hint"]
 			: undefined;
 
-	return typescriptHint ? `v.custom<${typescriptHint}>(isAnyValue)` : undefined;
+	return typescriptHint
+		? `v.custom<${typescriptHint}>(shouldTrustTypeHint)`
+		: undefined;
 }
 
 function enumValidator(values: unknown[], isNullable: boolean) {
@@ -928,7 +930,7 @@ function schemaObjectToValidator(
 
 // Functions a validator may call, each declared only in a module that calls it
 const helpers = [
-	["valibot.ts", "isAnyValue"],
+	["valibot.ts", "shouldTrustTypeHint"],
 	["temporal.ts", "isDate"],
 	["temporal.ts", "isTime"],
 	["temporal.ts", "isDateTime"],

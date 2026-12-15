@@ -8,7 +8,7 @@ type DateTimeString = \`\${number}-\${number}-\${number}\${"T" | "t" | " "}\${nu
 
 const dateTimePattern = /^\\d{4}-(0[1-9]|1[0-2])-(0[1-9]|[12]\\d|3[01])[Tt ]([01]\\d|2[0-3]):[0-5]\\d:([0-5]\\d|60)(\\.\\d+)?([Zz]|[+-]([01]\\d|2[0-3]):[0-5]\\d)$/u;
 
-function isAnyValue() {
+function shouldTrustTypeHint() {
     return true;
 }
 
@@ -25,14 +25,14 @@ export const inputWindowSchema = v.strictObject(
     {
         "opensAt": v.pipe(v.string(), v.custom<DateTimeString>(isDateTime, "date-time"))
         ,
-        "closesAt": v.optional(v.pipe(v.string(), v.check(isDateTime, "date-time"), v.custom<Timestamp>(isAnyValue)))
+        "closesAt": v.optional(v.pipe(v.string(), v.check(isDateTime, "date-time"), v.custom<Timestamp>(shouldTrustTypeHint)))
         ,
     });
 export const windowSchema = v.strictObject(
     {
         "opensAt": v.pipe(v.string(), v.trim(), v.custom<DateTimeString>(isDateTime, "date-time"))
         ,
-        "closesAt": v.exactOptional(v.pipe(v.string(), v.trim(), v.check(isDateTime, "date-time"), v.custom<Timestamp>(isAnyValue)))
+        "closesAt": v.exactOptional(v.pipe(v.string(), v.trim(), v.check(isDateTime, "date-time"), v.custom<Timestamp>(shouldTrustTypeHint)))
         ,
     });
 "
