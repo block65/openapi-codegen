@@ -15,7 +15,10 @@ const project = new Project({
 
 const printer = ts.createPrinter({ removeComments: true });
 
-function emittedFile(name: string) {
+// Names a module in `lib/emitted`
+type EmittedFile = "commands.ts" | "hono.ts" | "temporal.ts" | "valibot.ts";
+
+function emittedFile(name: EmittedFile) {
 	const filePath = path.join(import.meta.dirname, "emitted", name);
 
 	return (
@@ -33,7 +36,7 @@ function print(node: Node) {
 }
 
 // A function from `lib/emitted`, unexported, for a generated file to declare
-export function emittedFunction(file: string, name: string) {
+export function emittedFunction(file: EmittedFile, name: string) {
 	const declaration = emittedFile(file).getFunctionOrThrow(name);
 	const structure = declaration.getStructure();
 
@@ -51,7 +54,7 @@ export function emittedFunction(file: string, name: string) {
 }
 
 // Collects the names a function in `lib/emitted` refers to
-function referencedNames(file: string, name: string) {
+function referencedNames(file: EmittedFile, name: string) {
 	return new Set(
 		emittedFile(file)
 			.getFunctionOrThrow(name)
@@ -61,7 +64,7 @@ function referencedNames(file: string, name: string) {
 }
 
 // Lists the variables in `lib/emitted` that a function there refers to, unexported
-export function emittedDependencies(file: string, name: string) {
+export function emittedDependencies(file: EmittedFile, name: string) {
 	const referenced = referencedNames(file, name);
 
 	return emittedFile(file)
@@ -75,7 +78,7 @@ export function emittedDependencies(file: string, name: string) {
 }
 
 // Lists the type aliases in `lib/emitted` that a function there refers to, unexported
-export function emittedTypeDependencies(file: string, name: string) {
+export function emittedTypeDependencies(file: EmittedFile, name: string) {
 	const referenced = referencedNames(file, name);
 
 	return emittedFile(file)
@@ -85,7 +88,7 @@ export function emittedTypeDependencies(file: string, name: string) {
 }
 
 // Names the type that a type guard in `lib/emitted` narrows its input to
-export function emittedGuardedType(file: string, name: string) {
+export function emittedGuardedType(file: EmittedFile, name: string) {
 	const returnType = emittedFile(file)
 		.getFunctionOrThrow(name)
 		.getReturnTypeNodeOrThrow();
@@ -98,7 +101,7 @@ export function emittedGuardedType(file: string, name: string) {
 }
 
 // A type alias from `lib/emitted`, unexported, for a generated file to declare
-export function emittedTypeAlias(file: string, name: string) {
+export function emittedTypeAlias(file: EmittedFile, name: string) {
 	const declaration = emittedFile(file).getTypeAliasOrThrow(name);
 
 	return {
@@ -109,7 +112,7 @@ export function emittedTypeAlias(file: string, name: string) {
 }
 
 // A variable from `lib/emitted`, unexported, for a generated file to declare
-export function emittedVariable(file: string, name: string) {
+export function emittedVariable(file: EmittedFile, name: string) {
 	return variableStructure(emittedFile(file).getVariableStatementOrThrow(name));
 }
 
