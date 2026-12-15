@@ -18,7 +18,7 @@ const printer = ts.createPrinter({ removeComments: true });
 // Names a module in `lib/emitted`
 type EmittedFile = "commands.ts" | "hono.ts" | "temporal.ts" | "valibot.ts";
 
-function emittedFile(name: EmittedFile) {
+function loadEmittedModule(name: EmittedFile) {
 	const filePath = path.join(import.meta.dirname, "emitted", name);
 
 	return (
@@ -35,9 +35,9 @@ function print(node: Node) {
 	);
 }
 
-// A function from `lib/emitted`, unexported, for a generated file to declare
-export function emittedFunction(file: EmittedFile, name: string) {
-	const declaration = emittedFile(file).getFunctionOrThrow(name);
+// Reads a function from `lib/emitted`, unexported, for a generated file to declare
+export function readEmittedFunction(file: EmittedFile, name: string) {
+	const declaration = loadEmittedModule(file).getFunctionOrThrow(name);
 	const structure = declaration.getStructure();
 
 	if (structure.kind !== StructureKind.Function) {
@@ -54,9 +54,9 @@ export function emittedFunction(file: EmittedFile, name: string) {
 }
 
 // Collects the declarations that the identifiers in a function in `lib/emitted` resolve to
-function referencedDeclarations(file: EmittedFile, name: string) {
+function collectReferencedDeclarations(file: EmittedFile, name: string) {
 	return new Set(
-		emittedFile(file)
+		loadEmittedModule(file)
 			.getFunctionOrThrow(name)
 			.getDescendantsOfKind(SyntaxKind.Identifier)
 			.flatMap((identifier) => identifier.getSymbol()?.getDeclarations() ?? []),
@@ -64,32 +64,32 @@ function referencedDeclarations(file: EmittedFile, name: string) {
 }
 
 // Lists the variables in `lib/emitted` that a function there refers to, unexported
-export function emittedDependencies(file: EmittedFile, name: string) {
-	const referenced = referencedDeclarations(file, name);
+export function collectVariableDependencies(file: EmittedFile, name: string) {
+	const referenced = collectReferencedDeclarations(file, name);
 
-	return emittedFile(file)
+	return loadEmittedModule(file)
 		.getVariableStatements()
 		.filter((statement) =>
 			statement
 				.getDeclarations()
 				.some((declaration) => referenced.has(declaration)),
 		)
-		.map((statement) => variableStructure(statement));
+		.map((statement) => buildVariableStructure(statement));
 }
 
 // Lists the type aliases in `lib/emitted` that a function there refers to, unexported
-export function emittedTypeDependencies(file: EmittedFile, name: string) {
-	const referenced = referencedDeclarations(file, name);
+export function collectTypeAliasDependencies(file: EmittedFile, name: string) {
+	const referenced = collectReferencedDeclarations(file, name);
 
-	return emittedFile(file)
+	return loadEmittedModule(file)
 		.getTypeAliases()
 		.filter((alias) => referenced.has(alias))
-		.map((alias) => emittedTypeAlias(file, alias.getName()));
+		.map((alias) => readEmittedTypeAlias(file, alias.getName()));
 }
 
 // Names the type that a type guard in `lib/emitted` narrows its input to
-export function emittedGuardedType(file: EmittedFile, name: string) {
-	const returnType = emittedFile(file)
+export function readGuardedTypeName(file: EmittedFile, name: string) {
+	const returnType = loadEmittedModule(file)
 		.getFunctionOrThrow(name)
 		.getReturnTypeNodeOrThrow();
 
@@ -100,9 +100,9 @@ export function emittedGuardedType(file: EmittedFile, name: string) {
 	return returnType.getTypeNodeOrThrow().getText();
 }
 
-// A type alias from `lib/emitted`, unexported, for a generated file to declare
-export function emittedTypeAlias(file: EmittedFile, name: string) {
-	const declaration = emittedFile(file).getTypeAliasOrThrow(name);
+// Reads a type alias from `lib/emitted`, unexported, for a generated file to declare
+export function readEmittedTypeAlias(file: EmittedFile, name: string) {
+	const declaration = loadEmittedModule(file).getTypeAliasOrThrow(name);
 
 	return {
 		...declaration.getStructure(),
@@ -111,12 +111,14 @@ export function emittedTypeAlias(file: EmittedFile, name: string) {
 	};
 }
 
-// A variable from `lib/emitted`, unexported, for a generated file to declare
-export function emittedVariable(file: EmittedFile, name: string) {
-	return variableStructure(emittedFile(file).getVariableStatementOrThrow(name));
+// Reads a variable from `lib/emitted`, unexported, for a generated file to declare
+export function readEmittedVariable(file: EmittedFile, name: string) {
+	return buildVariableStructure(
+		loadEmittedModule(file).getVariableStatementOrThrow(name),
+	);
 }
 
-function variableStructure(statement: VariableStatement) {
+function buildVariableStructure(statement: VariableStatement) {
 	const structure = statement.getStructure();
 
 	return {

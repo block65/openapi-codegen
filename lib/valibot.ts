@@ -14,11 +14,11 @@ import type { Primitive } from "type-fest";
 import type * as v from "valibot";
 import { openChunk } from "./chunks.ts";
 import {
-	emittedFunction,
-	emittedVariable,
-	emittedDependencies,
-	emittedGuardedType,
-	emittedTypeDependencies,
+	readEmittedFunction,
+	readEmittedVariable,
+	collectVariableDependencies,
+	readGuardedTypeName,
+	collectTypeAliasDependencies,
 } from "./emitted-source.ts";
 import { schemaRef } from "./refs.ts";
 import { maybeGetTemporalPredicate } from "./temporal.ts";
@@ -161,7 +161,7 @@ function minMaxProperties(schema: SchemaObject) {
 const noTrimFormats = new Set(["uuid", "byte", "binary", "password"]);
 
 // Runs the format's predicate in `v.custom` to type the output, or in `v.check` under a type hint
-function temporalConstraint(
+function maybeBuildTemporalCheck(
 	format: string | undefined,
 	typeName: string | undefined,
 	hinted: boolean,
@@ -178,7 +178,7 @@ function temporalConstraint(
 		return vcall("check", predicate.name, message);
 	}
 
-	return `v.custom<${typeName ?? emittedGuardedType("temporal.ts", predicate.name)}>(${predicate.name}, ${message})`;
+	return `v.custom<${typeName ?? readGuardedTypeName("temporal.ts", predicate.name)}>(${predicate.name}, ${message})`;
 }
 
 function shouldCoerceString(schema: SchemaObject) {
@@ -479,7 +479,7 @@ function stringValidator(
 			shouldTrim ? vcall("trim") : undefined,
 			schema.format === "email" ? vcall("email") : undefined,
 			schema.format === "uuid" ? vcall("uuid") : undefined,
-			temporalConstraint(
+			maybeBuildTemporalCheck(
 				schema.format,
 				temporalTypeName,
 				typescriptHintSchema !== undefined,
@@ -950,17 +950,19 @@ export function maybeAddSharedDeclarations(file: SourceFile) {
 
 	file.insertFunctions(
 		file.getImportDeclarations().length,
-		used.map(([source, name]) => emittedFunction(source, name)),
+		used.map(([source, name]) => readEmittedFunction(source, name)),
 	);
 
 	file.insertVariableStatements(
 		file.getImportDeclarations().length,
-		used.flatMap(([source, name]) => emittedDependencies(source, name)),
+		used.flatMap(([source, name]) => collectVariableDependencies(source, name)),
 	);
 
 	file.insertTypeAliases(
 		file.getImportDeclarations().length,
-		used.flatMap(([source, name]) => emittedTypeDependencies(source, name)),
+		used.flatMap(([source, name]) =>
+			collectTypeAliasDependencies(source, name),
+		),
 	);
 
 	if (!names.has(jsonValueSchema)) {
@@ -973,7 +975,7 @@ export function maybeAddSharedDeclarations(file: SourceFile) {
 	// sides type it as JsonValue
 	file.insertVariableStatement(
 		file.getImportDeclarations().length,
-		emittedVariable("valibot.ts", jsonValueSchema),
+		readEmittedVariable("valibot.ts", jsonValueSchema),
 	);
 }
 

@@ -20,7 +20,7 @@ import {
 } from "ts-morph";
 import type { Simplify } from "type-fest";
 import { openChunk, joinChunks } from "./chunks.ts";
-import { emittedFunction } from "./emitted-source.ts";
+import { readEmittedFunction } from "./emitted-source.ts";
 import {
 	addSchemaImportsToHonoFile,
 	createHonoFile,
@@ -428,7 +428,7 @@ function addModulePreambles({ commandsFile, typesFile }: OutputFiles) {
 	});
 
 	commandsFile.addFunction({
-		...emittedFunction("commands.ts", "encodePath"),
+		...readEmittedFunction("commands.ts", "encodePath"),
 		docs: [
 			{
 				description: wordWrap(
