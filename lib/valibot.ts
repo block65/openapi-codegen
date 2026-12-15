@@ -503,9 +503,7 @@ function stringValidator(
 type NumericBound = { value: number; exclusive: boolean };
 
 // 3.0 flags `minimum` exclusive with a boolean, 3.1 gives a number, and the tighter bound wins
-function maybeResolveLowerBound(
-	schema: SchemaObject,
-): NumericBound | undefined {
+function maybeGetLowerBound(schema: SchemaObject): NumericBound | undefined {
 	const { minimum, exclusiveMinimum } = schema;
 
 	if (
@@ -520,9 +518,7 @@ function maybeResolveLowerBound(
 		: { value: minimum, exclusive: exclusiveMinimum === true };
 }
 
-function maybeResolveUpperBound(
-	schema: SchemaObject,
-): NumericBound | undefined {
+function maybeGetUpperBound(schema: SchemaObject): NumericBound | undefined {
 	const { maximum, exclusiveMaximum } = schema;
 
 	if (
@@ -538,8 +534,8 @@ function maybeResolveUpperBound(
 }
 
 function boundChecks(schema: SchemaObject, literal: (value: number) => string) {
-	const lower = maybeResolveLowerBound(schema);
-	const upper = maybeResolveUpperBound(schema);
+	const lower = maybeGetLowerBound(schema);
+	const upper = maybeGetUpperBound(schema);
 
 	return [
 		lower &&
@@ -551,7 +547,7 @@ function boundChecks(schema: SchemaObject, literal: (value: number) => string) {
 
 // JSON Schema converters copy this as `pattern`, and cannot see the bounds checked after it
 function integerStringCheck(schema: SchemaObject) {
-	const lower = maybeResolveLowerBound(schema);
+	const lower = maybeGetLowerBound(schema);
 
 	// an integer above -1 is at least 0
 	return lower && lower.value >= (lower.exclusive ? -1 : 0)
