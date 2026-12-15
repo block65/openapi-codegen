@@ -19,7 +19,7 @@ import {
 	emittedDependencies,
 } from "./emitted-source.ts";
 import { schemaRef } from "./refs.ts";
-import { temporalFormat } from "./temporal.ts";
+import { maybeFindTemporalFormat } from "./temporal.ts";
 import {
 	type SchemaNode,
 	type SchemaObject,
@@ -164,7 +164,7 @@ function temporalConstraint(
 	typeName: string | undefined,
 	hinted: boolean,
 ) {
-	const temporal = temporalFormat(format);
+	const temporal = maybeFindTemporalFormat(format);
 
 	if (!temporal) {
 		return;
@@ -364,7 +364,7 @@ function writeStrictObjectEntries(
 }
 
 // Narrows the inferred output to the `x-typescript-hint` type
-function extensionHintSchema(schema: SchemaObject) {
+function maybeBuildExtensionHintSchema(schema: SchemaObject) {
 	const typescriptHint =
 		"x-typescript-hint" in schema &&
 		typeof schema["x-typescript-hint"] === "string"
@@ -497,7 +497,9 @@ function stringValidator(
 type NumericBound = { value: number; exclusive: boolean };
 
 // 3.0 flags `minimum` exclusive with a boolean, 3.1 gives a number, and the tighter bound wins
-function lowerBound(schema: SchemaObject): NumericBound | undefined {
+function maybeResolveLowerBound(
+	schema: SchemaObject,
+): NumericBound | undefined {
 	const { minimum, exclusiveMinimum } = schema;
 
 	if (
@@ -512,7 +514,9 @@ function lowerBound(schema: SchemaObject): NumericBound | undefined {
 		: { value: minimum, exclusive: exclusiveMinimum === true };
 }
 
-function upperBound(schema: SchemaObject): NumericBound | undefined {
+function maybeResolveUpperBound(
+	schema: SchemaObject,
+): NumericBound | undefined {
 	const { maximum, exclusiveMaximum } = schema;
 
 	if (
@@ -528,8 +532,8 @@ function upperBound(schema: SchemaObject): NumericBound | undefined {
 }
 
 function boundChecks(schema: SchemaObject, literal: (value: number) => string) {
-	const lower = lowerBound(schema);
-	const upper = upperBound(schema);
+	const lower = maybeResolveLowerBound(schema);
+	const upper = maybeResolveUpperBound(schema);
 
 	return [
 		lower &&
@@ -541,7 +545,7 @@ function boundChecks(schema: SchemaObject, literal: (value: number) => string) {
 
 // JSON Schema converters copy this as `pattern`, and cannot see the bounds checked after it
 function integerStringCheck(schema: SchemaObject) {
-	const lower = lowerBound(schema);
+	const lower = maybeResolveLowerBound(schema);
 
 	// an integer above -1 is at least 0
 	return lower && lower.value >= (lower.exclusive ? -1 : 0)
@@ -833,7 +837,7 @@ function schemaObjectToValidator(
 	mode: SchemaMode,
 ) {
 	const isNullable = schemaIsNullable(schema);
-	const typescriptHintSchema = extensionHintSchema(schema);
+	const typescriptHintSchema = maybeBuildExtensionHintSchema(schema);
 
 	// Handle const values, added in OpenAPI 3.1
 	if ("const" in schema) {
@@ -994,8 +998,8 @@ function isTemporalAlias(schema: SchemaNode): schema is SchemaObject {
 		!schema.anyOf &&
 		!schema.allOf &&
 		!schemaIsNullable(schema) &&
-		!extensionHintSchema(schema) &&
-		temporalFormat(schema.format) !== undefined
+		!maybeBuildExtensionHintSchema(schema) &&
+		maybeFindTemporalFormat(schema.format) !== undefined
 	);
 }
 

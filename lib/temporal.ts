@@ -4,7 +4,7 @@
  * template literal every match satisfies, and the message names the format in
  * a failed check
  */
-export function temporalFormat(format: string | undefined) {
+export function maybeFindTemporalFormat(format: string | undefined) {
 	switch (format) {
 		case "date":
 			return {
@@ -37,7 +37,7 @@ export function temporalFormat(format: string | undefined) {
 
 // A string schema without a temporal format types as `string`
 export function stringTypeForFormat(format: string | undefined) {
-	const temporal = temporalFormat(format);
+	const temporal = maybeFindTemporalFormat(format);
 
 	if (!temporal) {
 		return "string";
