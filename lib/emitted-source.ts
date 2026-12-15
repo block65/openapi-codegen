@@ -35,8 +35,8 @@ function print(node: Node) {
 	);
 }
 
-// Reads a function from `lib/emitted`, unexported, for a generated file to declare
-export function readEmittedFunction(file: EmittedFile, name: string) {
+// Drops the export so a generated file can declare a local copy of a `lib/emitted` function
+export function getEmittedFunction(file: EmittedFile, name: string) {
 	const declaration = loadEmittedModule(file).getFunctionOrThrow(name);
 	const structure = declaration.getStructure();
 
@@ -84,11 +84,11 @@ export function collectTypeAliasDependencies(file: EmittedFile, name: string) {
 	return loadEmittedModule(file)
 		.getTypeAliases()
 		.filter((alias) => referenced.has(alias))
-		.map((alias) => readEmittedTypeAlias(file, alias.getName()));
+		.map((alias) => getEmittedTypeAlias(file, alias.getName()));
 }
 
 // Names the type that a type guard in `lib/emitted` narrows its input to
-export function readGuardedTypeName(file: EmittedFile, name: string) {
+export function getGuardedTypeName(file: EmittedFile, name: string) {
 	const returnType = loadEmittedModule(file)
 		.getFunctionOrThrow(name)
 		.getReturnTypeNodeOrThrow();
@@ -100,8 +100,8 @@ export function readGuardedTypeName(file: EmittedFile, name: string) {
 	return returnType.getTypeNodeOrThrow().getText();
 }
 
-// Reads a type alias from `lib/emitted`, unexported, for a generated file to declare
-export function readEmittedTypeAlias(file: EmittedFile, name: string) {
+// Drops the export so a generated file can declare a local copy of a `lib/emitted` type alias
+export function getEmittedTypeAlias(file: EmittedFile, name: string) {
 	const declaration = loadEmittedModule(file).getTypeAliasOrThrow(name);
 
 	return {
@@ -111,8 +111,8 @@ export function readEmittedTypeAlias(file: EmittedFile, name: string) {
 	};
 }
 
-// Reads a variable from `lib/emitted`, unexported, for a generated file to declare
-export function readEmittedVariable(file: EmittedFile, name: string) {
+// Drops the export so a generated file can declare a local copy of a `lib/emitted` variable
+export function getEmittedVariable(file: EmittedFile, name: string) {
 	return buildVariableStructure(
 		loadEmittedModule(file).getVariableStatementOrThrow(name),
 	);

@@ -1,4 +1,4 @@
-import { readGuardedTypeName, readEmittedTypeAlias } from "./emitted-source.ts";
+import { getGuardedTypeName, getEmittedTypeAlias } from "./emitted-source.ts";
 import * as temporal from "./emitted/temporal.ts";
 
 // Picks the emitted predicate that checks a value against an RFC 3339 temporal format
@@ -25,8 +25,8 @@ export function stringTypeForFormat(format: string | undefined) {
 		return "string";
 	}
 
-	return readEmittedTypeAlias(
+	return getEmittedTypeAlias(
 		"temporal.ts",
-		readGuardedTypeName("temporal.ts", predicate.name),
+		getGuardedTypeName("temporal.ts", predicate.name),
 	).type;
 }

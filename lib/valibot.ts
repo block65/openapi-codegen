@@ -14,10 +14,10 @@ import type { Primitive } from "type-fest";
 import type * as v from "valibot";
 import { openChunk } from "./chunks.ts";
 import {
-	readEmittedFunction,
-	readEmittedVariable,
+	getEmittedFunction,
+	getEmittedVariable,
 	collectVariableDependencies,
-	readGuardedTypeName,
+	getGuardedTypeName,
 	collectTypeAliasDependencies,
 } from "./emitted-source.ts";
 import { schemaRef } from "./refs.ts";
@@ -178,7 +178,7 @@ function maybeBuildTemporalCheck(
 		return vcall("check", predicate.name, message);
 	}
 
-	return `v.custom<${typeName ?? readGuardedTypeName("temporal.ts", predicate.name)}>(${predicate.name}, ${message})`;
+	return `v.custom<${typeName ?? getGuardedTypeName("temporal.ts", predicate.name)}>(${predicate.name}, ${message})`;
 }
 
 function shouldCoerceString(schema: SchemaObject) {
@@ -950,7 +950,7 @@ export function maybeAddSharedDeclarations(file: SourceFile) {
 
 	file.insertFunctions(
 		file.getImportDeclarations().length,
-		used.map(([source, name]) => readEmittedFunction(source, name)),
+		used.map(([source, name]) => getEmittedFunction(source, name)),
 	);
 
 	file.insertVariableStatements(
@@ -975,7 +975,7 @@ export function maybeAddSharedDeclarations(file: SourceFile) {
 	// sides type it as JsonValue
 	file.insertVariableStatement(
 		file.getImportDeclarations().length,
-		readEmittedVariable("valibot.ts", jsonValueSchema),
+		getEmittedVariable("valibot.ts", jsonValueSchema),
 	);
 }
 
