@@ -53,37 +53,37 @@ export function emittedFunction(file: EmittedFile, name: string) {
 	};
 }
 
-// Collects the names a function in `lib/emitted` refers to
-function referencedNames(file: EmittedFile, name: string) {
+// Collects the declarations that the identifiers in a function in `lib/emitted` resolve to
+function referencedDeclarations(file: EmittedFile, name: string) {
 	return new Set(
 		emittedFile(file)
 			.getFunctionOrThrow(name)
 			.getDescendantsOfKind(SyntaxKind.Identifier)
-			.map((identifier) => identifier.getText()),
+			.flatMap((identifier) => identifier.getSymbol()?.getDeclarations() ?? []),
 	);
 }
 
 // Lists the variables in `lib/emitted` that a function there refers to, unexported
 export function emittedDependencies(file: EmittedFile, name: string) {
-	const referenced = referencedNames(file, name);
+	const referenced = referencedDeclarations(file, name);
 
 	return emittedFile(file)
 		.getVariableStatements()
 		.filter((statement) =>
 			statement
 				.getDeclarations()
-				.some((declaration) => referenced.has(declaration.getName())),
+				.some((declaration) => referenced.has(declaration)),
 		)
 		.map((statement) => variableStructure(statement));
 }
 
 // Lists the type aliases in `lib/emitted` that a function there refers to, unexported
 export function emittedTypeDependencies(file: EmittedFile, name: string) {
-	const referenced = referencedNames(file, name);
+	const referenced = referencedDeclarations(file, name);
 
 	return emittedFile(file)
 		.getTypeAliases()
-		.filter((alias) => referenced.has(alias.getName()))
+		.filter((alias) => referenced.has(alias))
 		.map((alias) => emittedTypeAlias(file, alias.getName()));
 }
 
