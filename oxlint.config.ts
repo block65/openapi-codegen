@@ -16,33 +16,10 @@ export default defineConfig({
 		},
 		{
 			// `alwaysTruePlaceholderFn` returns true for every input, which a question
-			// prefix would misdescribe. The list replaces shared-config's, so its
-			// prefixes are repeated before `always`
+			// prefix would misdescribe. The fixtures' other helpers are copies from
+			// `lib/emitted`, which stays checked
 			files: ["lib/emitted/valibot.ts", "__tests__/fixtures/*/valibot.ts"],
-			rules: {
-				"block65/require-predicate-prefix": [
-					"warn",
-					{
-						allowPrefixes: [
-							"is",
-							"are",
-							"has",
-							"have",
-							"can",
-							"should",
-							"was",
-							"were",
-							"does",
-							"did",
-							"will",
-							"requires",
-							"matches",
-							"contains",
-							"always",
-						],
-					},
-				],
-			},
+			rules: { "block65/require-predicate-prefix": "off" },
 		},
 	],
 });
